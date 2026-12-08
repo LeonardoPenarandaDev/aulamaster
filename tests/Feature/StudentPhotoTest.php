@@ -47,7 +47,7 @@ class StudentPhotoTest extends TestCase
         Storage::disk('local')->assertExists($student->photo_path);
 
         [$width, $height] = getimagesizefromstring(Storage::disk('local')->get($student->photo_path));
-        $this->assertSame([600, 450], [$width, $height]);
+        $this->assertSame([1200, 900], [$width, $height]);
         $this->assertStringStartsWith('/students/'.$student->id.'/photo', $student->photo_url);
     }
 

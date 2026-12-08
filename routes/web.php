@@ -119,6 +119,8 @@ Route::middleware(['auth', 'verified', 'role:admin|coordinador'])->group(functio
     Route::resource('levels', LevelController::class)->except('show');
     Route::get('temas', [LevelTopicController::class, 'index'])->name('level-topics.index');
     Route::post('temas', [LevelTopicController::class, 'store'])->name('level-topics.store');
+    Route::get('temas/plantilla', [LevelTopicController::class, 'template'])->name('level-topics.template');
+    Route::post('temas/importar', [LevelTopicController::class, 'import'])->name('level-topics.import');
     Route::put('temas/{level_topic}', [LevelTopicController::class, 'update'])->name('level-topics.update');
     Route::post('temas/{level_topic}/move', [LevelTopicController::class, 'move'])->name('level-topics.move');
     Route::delete('temas/{level_topic}', [LevelTopicController::class, 'destroy'])->name('level-topics.destroy');

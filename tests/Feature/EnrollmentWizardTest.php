@@ -2,11 +2,13 @@
 
 namespace Tests\Feature;
 
+use App\Models\Course;
 use App\Models\Enrollment;
 use App\Models\Level;
 use App\Models\Student;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Notification;
+use Inertia\Testing\AssertableInertia;
 use Tests\Concerns\InteractsWithContracts;
 use Tests\Concerns\InteractsWithRoles;
 use Tests\TestCase;
@@ -110,5 +112,23 @@ class EnrollmentWizardTest extends TestCase
     {
         $this->actingAs($this->cajeroUser())->get(route('enrollments.wizard.create'))->assertForbidden();
         $this->actingAs($this->secretariaUser())->get(route('enrollments.wizard.create'))->assertOk();
+    }
+
+    public function test_wizard_lists_levels_by_course_and_route_order(): void
+    {
+        $course = Course::factory()->create(['name' => 'Inglés']);
+        Level::factory()->create(['course_id' => $course->id, 'name' => 'Advanced', 'position' => 3]);
+        Level::factory()->create(['course_id' => $course->id, 'name' => 'Elementary', 'position' => 1]);
+        Level::factory()->create(['course_id' => $course->id, 'name' => 'Basic', 'position' => 2]);
+        $kids = Course::factory()->create(['name' => 'Kids']);
+        Level::factory()->create(['course_id' => $kids->id, 'name' => 'Kids 2', 'position' => 2]);
+        Level::factory()->create(['course_id' => $kids->id, 'name' => 'Kids 1', 'position' => 1]);
+
+        $this->actingAs($this->secretariaUser())
+            ->get(route('enrollments.wizard.create'))
+            ->assertOk()
+            ->assertInertia(fn (AssertableInertia $page) => $page
+                ->where('levels', fn ($levels) => collect($levels)->pluck('name')->all() === ['Elementary', 'Basic', 'Advanced', 'Kids 1', 'Kids 2'])
+            );
     }
 }

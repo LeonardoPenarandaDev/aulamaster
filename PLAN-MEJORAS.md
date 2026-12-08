@@ -67,6 +67,62 @@ Mientras no esté el correo, las fases anteriores se desarrollan y prueban igual
 - La **firma a distancia** no puede completarse, porque el código de verificación llega por correo. Solo se usa la **firma en la oficina**.
 - Los avisos de mensualidad y mora no le llegan al alumno; el contacto se hace desde la pantalla "Cartera en mora".
 
+### Observaciones de la plataforma web (recibidas el 08/12/2026)
+
+Las fases 8 a 14 salen de la revisión de la plataforma hecha por la institución. Van de lo más rápido y visible a lo más grande. Las que envían mensajes dependen de las fases 6 (WhatsApp) y 7 (correo); mientras tanto se desarrollan igual y los envíos quedan en el log.
+
+### Fase 8: ajustes rápidos de pantallas existentes
+
+- [x] Ordenar los niveles por curso y posición en el asistente de matrícula. (Parte 14.1)
+- [x] Ordenar los niveles en la pestaña "Temas" y permitir cargar la parrilla. (Parte 14.2)
+- [ ] Separar los temas del programa Kids en una pestaña propia. (Parte 14.2)
+- [ ] Corregir la foto pixelada en el portal del estudiante. (Parte 14.3)
+- [ ] Revisar el aviso "La institución no tiene autorización para usar fotos o videos en los que apareces". (Parte 14.4)
+- [x] Permitir que el estudiante cambie su nombre y correo desde su perfil. (Parte 14.5)
+- [x] Incluir en el contrato la duración total y el valor total del programa. (Parte 14.6)
+
+### Fase 9: legal, documentos y entrega de accesos
+
+- [ ] Aviso de cookies y aceptación de tratamiento de datos (Habeas Data) con casilla de verificación. (Parte 15.1)
+- [ ] Activar las políticas. (Parte 15.1)
+- [ ] Cargar el manual del estudiante y la ficha de matrícula. (Parte 15.2)
+- [ ] Enviar al estudiante su contraseña por correo o WhatsApp. (Parte 15.3; requiere fase 7 o fase 6)
+- [ ] Enviar los documentos de la matrícula por correo o WhatsApp. (Parte 15.3; requiere fase 7 o fase 6)
+- [ ] Generar constancias de estudio y certificados automáticamente, solo con el pago cargado y validado. (Parte 15.4)
+
+### Fase 10: comunicación
+
+- [ ] Mensajes del administrador a estudiantes o teachers, generales o específicos, desde el Dashboard. (Parte 16.1)
+- [ ] Notificar al estudiante cuando se carguen los resultados de sus exámenes. (Parte 16.2)
+- [ ] Ampliar el aviso de inasistencia: mensaje semanal al titular y al estudiante, y tarea "Llamar estudiante código…" para Ms. Angely después de dos avisos. (Parte 16.3; amplía la parte 13)
+
+### Fase 11: seguimiento académico
+
+- [ ] Definir y aplicar el formato de asistencia que ve el teacher. (Parte 17.1)
+- [ ] Historial de temas por estudiante: qué temas ha visto, en qué fechas y cuántas veces, con filtros; el estudiante consulta los vistos y pendientes. (Parte 17.2)
+- [ ] Pestaña académica: estudiantes por nivel, fecha de inicio y próximo examen, con su registro interno. (Parte 17.3)
+- [ ] Teacher: subir documentos internos académicos y pestaña de planeación de clases. (Parte 17.4)
+
+### Fase 12: administración, permisos e informes
+
+- [ ] Mostrar dónde y cómo se ajustan los permisos de administrativos y teachers. (Parte 18.1)
+- [ ] Observaciones del personal administrativo por área (Cartera y Programación). (Parte 18.2)
+- [ ] Dashboard general de estudiantes activos, en total y por programa (Kids, Online, Joven y Adulto). (Parte 18.3)
+- [ ] Dashboard de Cartera con el total de cartera, según el Excel actual. (Parte 18.3)
+- [ ] Contador de uso: estudiantes activos, inactivos y que nunca han ingresado, y último inicio de sesión de cada uno. (Parte 18.4)
+
+### Fase 13: acceso para titulares
+
+- [ ] Acceso del titular para consultar cartera e informe académico, con recordatorio amable cuando la mensualidad esté pendiente. (Parte 19)
+
+### Fase 14: plataforma en inglés
+
+- [ ] Portales de estudiantes y teachers en inglés. (Parte 20)
+
+### Fuera del desarrollo
+
+- [ ] Video con instrucciones de uso de la plataforma (T. Juan y Mr. Andrés). Conviene grabarlo cuando terminen las fases 8 y 9, para que no quede desactualizado.
+
 Cada fase se puede subir al servidor por separado siguiendo [update.md](update.md).
 
 ### Decisiones pendientes
@@ -81,6 +137,18 @@ Marca cada punto cuando quede decidido. Las preguntas de producto o legales debe
 - [ ] Importación de horarios: decidir si el docente puede quedar vacío, si se importa por día de semana o fecha exacta y si se alerta 48 horas antes. (Parte 11)
 - [ ] Materiales: decidir si se aceptan Word/PowerPoint y si habrá límite total de almacenamiento por nivel. (Parte 12)
 - [ ] WhatsApp: confirmar con Meta la coexistencia del número actual con la API o elegir otro número, y definir quién administrará Meta Business. (Parte 13)
+- [ ] Programas: definir cómo se marca si un nivel o curso es Kids, Online o Joven y Adulto. (Partes 14.2 y 18.3)
+- [ ] Parrilla de temas: recibir un ejemplo del archivo que se va a cargar. (Parte 14.2)
+- [ ] Aviso de fotos y videos: confirmar si el estudiante sí firmó la autorización (error) o si se quiere cambiar el texto o quitar el aviso. (Parte 14.4)
+- [ ] Perfil del estudiante: decidir si el cambio de nombre y correo se aplica de inmediato o queda para aprobación de la secretaría. (Parte 14.5)
+- [ ] Políticas: aclarar qué significa "activar las políticas" y recibir los textos de cookies y Habeas Data. (Parte 15.1)
+- [ ] Constancias y certificados: recibir los formatos y definir quién valida el pago. (Parte 15.4)
+- [ ] Resultados de exámenes: aclarar si "notificación al website" es un aviso dentro de la plataforma, un correo o un WhatsApp. (Parte 16.2)
+- [ ] Inasistencias: confirmar si Ms. Angely tendrá un usuario propio y con qué rol. (Parte 16.3)
+- [ ] Asistencia: definir con los teachers el formato que quieren ver. (Parte 17.1)
+- [ ] Titular: confirmar si el titular es el acudiente o quien paga, y si un titular puede tener varios estudiantes. (Parte 19)
+- [ ] Cartera: recibir el formato de Excel de cartera. (Parte 18.3)
+- [ ] Inglés: decidir si el idioma es fijo en inglés o si cada usuario puede elegir entre inglés y español. (Parte 20)
 
 ---
 
@@ -404,3 +472,134 @@ Se envía un mensaje automático **desde el número de la institución** cuando 
   - Respeta `whatsapp_opt_out`.
   - Registra el error si Meta rechaza el mensaje.
 - **⏳ Pendiente:** confirmar la coexistencia del número y decidir quién gestiona la cuenta de **Meta Business**.
+
+---
+
+# Fase 8: ajustes rápidos de pantallas existentes
+
+## 14. Ajustes a pantallas existentes
+
+### 14.1 Orden de niveles en la matrícula
+- En el asistente de matrícula, los niveles aparecen agrupados por curso y en el orden de la secuencia (`levels.position`, parte 5), no por nombre ni por fecha de creación.
+
+### 14.2 Pestaña "Temas"
+- Los niveles se muestran en el mismo orden de la secuencia.
+- **Cargar la parrilla:** importar los temas de un nivel desde Excel/CSV, con el mismo patrón de las importaciones de estudiantes y horarios (vista previa, errores y confirmación).
+- **Kids aparte:** los temas del programa Kids van en una pestaña independiente.
+- **⏳ Pendiente:** cómo se identifica el programa de un nivel y un ejemplo de la parrilla.
+
+### 14.3 Foto pixelada
+- Revisar cómo se guarda y se muestra la foto del estudiante: tamaño al que se reduce, compresión y tamaño con el que se pinta en pantalla. Guardar una versión de mejor resolución para las pantallas de alta densidad.
+
+### 14.4 Aviso de autorización de imágenes
+- Hoy el portal del estudiante muestra "La institución no tiene tu autorización para usar fotos o videos en los que apareces" cuando `students.image_consent` no está aceptado (parte 6.4).
+- **⏳ Pendiente:** si el estudiante sí firmó la autorización, es un error en cómo se guarda el consentimiento y se corrige; si no, se decide si el aviso se cambia o se quita.
+
+### 14.5 Perfil del estudiante
+- El estudiante puede cambiar su nombre y su correo desde "Mi perfil". El correo nuevo se valida para que no esté en uso, y el cambio queda en la auditoría.
+
+### 14.6 Contrato
+- Nuevas variables en las plantillas (parte 6.1): `{{duracion_total}}` (meses o niveles del programa) y `{{valor_total}}` (valor total del programa), para que los textos del abogado las incluyan.
+
+---
+
+# Fase 9: legal, documentos y entrega de accesos
+
+## 15. Legal y documentos
+
+### 15.1 Cookies, Habeas Data y políticas
+- Aviso de cookies en las páginas públicas y en el login.
+- Casilla obligatoria "Acepto la política de tratamiento de datos personales" al primer ingreso, guardando la fecha y la versión aceptada.
+- Páginas públicas con las políticas, enlazadas desde el pie de página.
+
+### 15.2 Manual del estudiante y ficha de matrícula
+- El **manual del estudiante** (hoy en la página web) se carga como PDF y queda visible en el portal del alumno.
+- La **ficha de matrícula** se genera en PDF desde los datos del estudiante y su matrícula.
+
+### 15.3 Envío de accesos y documentos
+- Al crear el usuario del estudiante, o al restablecer su contraseña (parte 2), se le envía su contraseña temporal por correo o WhatsApp.
+- Al terminar la matrícula se le envían los documentos: contratos firmados, ficha de matrícula y manual del estudiante.
+- Mientras no estén las fases 6 y 7, se usa el botón de WhatsApp Web con el mensaje listo, como en la firma a distancia (parte 6.8).
+
+### 15.4 Constancias y certificados
+- Formatos de **constancia de estudio** y **certificado** generados en PDF con los datos del estudiante.
+- El estudiante los solicita; solo puede descargarlos cuando el pago esté cargado y validado por el personal.
+
+---
+
+# Fase 10: comunicación
+
+## 16. Mensajes y notificaciones
+
+### 16.1 Mensajes del administrador
+- Desde el Dashboard, el admin envía un mensaje a todos los estudiantes, a todos los teachers, a un nivel o a personas concretas.
+- Se ve dentro de la plataforma y, opcionalmente, se envía por correo.
+
+### 16.2 Resultados de exámenes
+- Al cargar el resultado de una evaluación, el estudiante recibe una notificación.
+
+### 16.3 Inasistencias (amplía la parte 13)
+- El aviso es **semanal** y va al **titular y al estudiante**.
+- Si el estudiante ya recibió **dos avisos** y sigue faltando, en el acceso de **Ms. Angely** aparece la tarea "Llamar estudiante código…", que se marca como hecha con el resultado de la llamada.
+
+---
+
+# Fase 11: seguimiento académico
+
+## 17. Seguimiento académico
+
+### 17.1 Formato de asistencia
+- Definir con los teachers cómo ven la toma de asistencia (lista por clase, por nivel o por estudiante) y ajustar la pantalla.
+
+### 17.2 Historial de temas por estudiante
+- Por cada estudiante: asistencias, temas vistos, fechas y cuántas veces vio cada tema. Usa el tema de cada clase (`class_sessions.level_topic_id`).
+- Filtros por estudiante, nivel, tema y fechas.
+- El estudiante ve en su portal los temas vistos y los que le faltan.
+
+### 17.3 Pestaña académica
+- Estudiantes organizados por nivel, fecha de inicio y fecha del próximo examen.
+- **Registro interno de cada estudiante:** exámenes presentados con fecha y nota, nota diagnóstica, datos personales y certificados entregados.
+
+### 17.4 Documentos y planeación del teacher
+- El teacher sube documentos académicos internos, visibles solo para el personal.
+- Pestaña de **planeación de clases**, por nivel y fecha.
+
+---
+
+# Fase 12: administración, permisos e informes
+
+## 18. Administración e informes
+
+### 18.1 Permisos
+- Mostrar en una pantalla qué puede hacer cada rol (admin, coordinador, cajero, secretaria, teacher) y, si se decide, permitir ajustarlo desde ahí.
+
+### 18.2 Observaciones por área
+- Pestaña para el personal administrativo con observaciones por estudiante, separadas por área: **Cartera** y **Programación**.
+
+### 18.3 Dashboards
+- **General:** estudiantes activos en total y por programa (Kids, Online, Joven y Adulto).
+- **Cartera:** total de cartera, siguiendo el formato del Excel que usa hoy la institución.
+
+### 18.4 Uso de la plataforma
+- Guardar el último inicio de sesión de cada usuario.
+- Indicadores: estudiantes activos, inactivos y que nunca han ingresado, con el último inicio de sesión de cada uno y filtros.
+
+---
+
+# Fase 13: acceso para titulares
+
+## 19. Portal del titular
+
+- Usuario propio para el titular, con acceso de solo lectura a la cartera y al informe académico de sus estudiantes.
+- Si la mensualidad está pendiente, recibe un recordatorio amable (reutiliza los avisos de la parte 8).
+- **⏳ Pendiente:** si el titular es el acudiente o quien paga, y si puede tener varios estudiantes.
+
+---
+
+# Fase 14: plataforma en inglés
+
+## 20. Inglés para estudiantes y teachers
+
+- Pasar los textos de los portales de estudiantes y teachers a archivos de traducción, con inglés como idioma principal.
+- Las pantallas del personal administrativo siguen en español.
+- **⏳ Pendiente:** idioma fijo o selector por usuario.

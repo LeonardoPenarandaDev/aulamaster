@@ -48,7 +48,7 @@ class EnrollmentController extends Controller
                 ->withQueryString(),
             'filters' => request()->only('student_id', 'level_id', 'status', 'contracts'),
             'students' => Student::query()->orderBy('name')->get(['id', 'name', 'code']),
-            'levels' => Level::query()->orderBy('name')->get(['id', 'name']),
+            'levels' => Level::query()->inRouteOrder()->get(['id', 'name']),
         ]);
     }
 
@@ -61,7 +61,7 @@ class EnrollmentController extends Controller
 
         return Inertia::render('Enrollments/Create', [
             'students' => Student::query()->orderBy('name')->get(['id', 'name', 'code']),
-            'levels' => Level::query()->with(['course:id,name', 'previousLevel:id,name,next_level_id'])->orderBy('name')->get([
+            'levels' => Level::query()->with(['course:id,name', 'previousLevel:id,name,next_level_id'])->inRouteOrder()->get([
                 'id', 'name', 'course_id', 'duration_months', 'required_hours', 'weekly_hours', 'price', 'monthly_fee',
             ]),
             'promotions' => Promotion::query()->where('status', 'activo')->orderBy('name')->get([
@@ -144,7 +144,7 @@ class EnrollmentController extends Controller
                 'actual_end_date' => $enrollment->actual_end_date?->toDateString(),
             ],
             'students' => Student::query()->orderBy('name')->get(['id', 'name', 'code']),
-            'levels' => Level::query()->with('course:id,name')->orderBy('name')->get([
+            'levels' => Level::query()->with('course:id,name')->inRouteOrder()->get([
                 'id', 'name', 'course_id', 'duration_months', 'required_hours', 'weekly_hours', 'price', 'monthly_fee',
             ]),
             'contracts' => Gate::allows('manage', ContractSignature::class)

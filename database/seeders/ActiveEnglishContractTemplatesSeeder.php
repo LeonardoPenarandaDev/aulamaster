@@ -112,6 +112,8 @@ Fecha estimada de finalización: {{fecha_fin_estimada}}
 CONDICIONES ECONÓMICAS
 Valor del programa: {{precio_final}}
 Valor de la mensualidad: {{mensualidad}}
+Duración total del contrato: {{duracion_total}}
+Valor total del programa: {{valor_total}}
 
 DECLARACIÓN
 Declaro que los datos registrados en esta ficha son verdaderos y completos, y que informaré a la institución cualquier cambio en ellos. Autorizo a ACTIVE ENGLISH INSTITUTE SAS a usarlos para la prestación del servicio educativo, de acuerdo con su Política de tratamiento de datos personales y la Ley 1581 de 2012.
@@ -175,6 +177,8 @@ Valor de la mensualidad: {{mensualidad}}
 Intensidad horaria: {{intensidad_horaria}}
 Fecha de inicio: {{fecha_inicio}}
 Fecha estimada de finalización: {{fecha_fin_estimada}}
+Duración total del contrato: {{duracion_total}}
+Valor total del programa: {{valor_total}}
 
 Se entiende como único estudiante del sistema de aprendizaje la persona que se registra en este contrato, siempre y cuando se efectúe en el momento de la firma del presente contrato. La institución solo aceptará a usuarios mayores de seis (6) años que sepan leer y escribir para recibir las clases convenidas.
 

@@ -17,6 +17,7 @@ use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\URL;
+use Inertia\Testing\AssertableInertia;
 use Tests\Concerns\InteractsWithContracts;
 use Tests\Concerns\InteractsWithRoles;
 use Tests\TestCase;
@@ -136,6 +137,21 @@ class ContractSigningTest extends TestCase
         $this->actingAs($studentUser)->post(route('student-contracts.revoke-image-consent'))->assertSessionHasNoErrors();
 
         $this->assertFalse($student->fresh()->image_consent);
+        $this->actingAs($studentUser)->get(route('student-contracts.index'))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('imageConsent.granted', false)
+            ->where('imageConsent.answered', true)
+        );
+    }
+
+    public function test_student_who_has_not_answered_the_image_authorization_is_told_so(): void
+    {
+        $studentUser = $this->studentUser();
+        $this->enrollmentReadyForContracts(['user_id' => $studentUser->id]);
+
+        $this->actingAs($studentUser)->get(route('student-contracts.index'))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('imageConsent.granted', false)
+            ->where('imageConsent.answered', false)
+        );
     }
 
     public function test_students_cannot_download_other_students_contracts(): void

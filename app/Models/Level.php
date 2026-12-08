@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Database\Factories\LevelFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -51,6 +52,19 @@ class Level extends Model
         static::saving(function (Level $level) {
             $level->class_group = trim((string) $level->class_group) ?: static::classGroupFromName((string) $level->name);
         });
+    }
+
+    /**
+     * Ordena los niveles por curso y por su lugar en la ruta (Elementary 1 →
+     * Elementary 2 → …), en vez de alfabéticamente.
+     *
+     * @param  Builder<Level>  $query
+     */
+    public function scopeInRouteOrder(Builder $query): void
+    {
+        $query->orderBy(Course::select('name')->whereColumn('courses.id', 'levels.course_id'))
+            ->orderBy('position')
+            ->orderBy('name');
     }
 
     public static function classGroupFromName(string $name): string
@@ -101,27 +115,29 @@ class Level extends Model
 
     /**
      * Niveles globales (un grupo de clases por curso) con las intensidades
-     * que los comparten, para los selectores de Temas y Docentes.
+     * que los comparten, para los selectores de Temas y Docentes. Van por
+     * curso y en el orden de la ruta de niveles.
      *
-     * @return Collection<string, array{key: string, course: string|null, group: string, levels: list<string>, level_ids: list<int>}>
+     * @return Collection<string, array{key: string, course_id: int, course: string|null, group: string, position: int, levels: list<string>, level_ids: list<int>}>
      */
     public static function globalLevelOptions(): Collection
     {
         return static::query()
             ->with('course:id,name')
             ->whereNotNull('class_group')
-            ->orderBy('position')
-            ->orderBy('name')
+            ->inRouteOrder()
             ->get(['id', 'course_id', 'class_group', 'name', 'position'])
             ->groupBy(fn (Level $level) => $level->globalLevelKey())
             ->map(fn (Collection $levels, string $key) => [
                 'key' => $key,
+                'course_id' => (int) $levels->first()->course_id,
                 'course' => $levels->first()->course?->name,
                 'group' => $levels->first()->class_group,
+                'position' => (int) ($levels->min('position') ?? PHP_INT_MAX),
                 'levels' => $levels->pluck('name')->sort()->values()->all(),
                 'level_ids' => $levels->pluck('id')->map(fn ($id) => (int) $id)->values()->all(),
             ])
-            ->sortBy([['course', 'asc'], ['group', 'asc']]);
+            ->sortBy([['course', 'asc'], ['position', 'asc'], ['group', 'asc']]);
     }
 
     public function teachers(): BelongsToMany

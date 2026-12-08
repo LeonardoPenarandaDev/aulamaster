@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Actions\Audit\RecordAuditEvent;
 use App\Http\Requests\ProfileUpdateRequest;
+use App\Models\User;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -28,17 +30,50 @@ class ProfileController extends Controller
     /**
      * Update the user's profile information.
      */
-    public function update(ProfileUpdateRequest $request): RedirectResponse
+    public function update(ProfileUpdateRequest $request, RecordAuditEvent $recordAudit): RedirectResponse
     {
-        $request->user()->fill($request->validated());
+        $user = $request->user();
+        $previous = $user->only(['name', 'email']);
 
-        if ($request->user()->isDirty('email')) {
-            $request->user()->email_verified_at = null;
+        $user->fill($request->validated());
+
+        if ($user->isDirty('email')) {
+            $user->email_verified_at = null;
         }
 
-        $request->user()->save();
+        $user->save();
+        $this->syncStudentRecord($user, $previous, $recordAudit);
 
         return Redirect::route('profile.edit');
+    }
+
+    /**
+     * El estudiante cambia su nombre y su correo desde "Mi perfil": se
+     * actualiza también su ficha, para que el personal vea los datos nuevos
+     * (parte 14.5 del plan de mejoras). Queda en la auditoría.
+     *
+     * @param  array{name: string, email: string}  $previous
+     */
+    private function syncStudentRecord(User $user, array $previous, RecordAuditEvent $recordAudit): void
+    {
+        $student = $user->hasRole('estudiante') ? $user->student : null;
+        $changes = array_diff_assoc($user->only(['name', 'email']), $previous);
+
+        if (! $student || $changes === []) {
+            return;
+        }
+
+        $student->update($changes);
+
+        $fields = array_map(fn (string $field) => $field === 'name' ? 'nombre' : 'correo', array_keys($changes));
+
+        $recordAudit->handle(
+            'actualizado',
+            'estudiantes',
+            $student,
+            "{$student->name} actualizó su ".implode(' y ', $fields).' desde su perfil',
+            ['antes' => array_intersect_key($previous, $changes), 'despues' => $changes],
+        );
     }
 
     /**

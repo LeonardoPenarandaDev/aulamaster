@@ -42,6 +42,7 @@ class StudentContractController extends Controller
                 ]),
             'imageConsent' => [
                 'granted' => $student->image_consent,
+                'answered' => $student->image_consent_updated_at !== null,
                 'updated_at' => $student->image_consent_updated_at?->toDateString(),
             ],
         ]);

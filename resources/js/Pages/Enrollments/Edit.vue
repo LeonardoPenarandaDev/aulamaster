@@ -3,6 +3,7 @@ import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
 import EnrollmentContractsPanel from '@/Components/Contracts/EnrollmentContractsPanel.vue';
 import InputError from '@/Components/InputError.vue';
 import InputLabel from '@/Components/InputLabel.vue';
+import LevelOptions from '@/Components/LevelOptions.vue';
 import PrimaryButton from '@/Components/PrimaryButton.vue';
 import SecondaryButton from '@/Components/SecondaryButton.vue';
 import TextInput from '@/Components/TextInput.vue';
@@ -88,7 +89,7 @@ function submitExtension() {
                             <div>
                                 <InputLabel for="level_id" value="Curso / Nivel" />
                                 <select id="level_id" v-model="form.level_id" class="mt-1 block w-full rounded-xl border-slate-200 text-sm shadow-sm shadow-slate-100 focus:border-indigo-500 focus:ring-indigo-500">
-                                    <option v-for="level in levels" :key="level.id" :value="level.id">{{ level.course?.name }} {{ level.name }}</option>
+                                    <LevelOptions :levels="levels" />
                                 </select>
                                 <InputError class="mt-2" :message="form.errors.level_id" />
                             </div>

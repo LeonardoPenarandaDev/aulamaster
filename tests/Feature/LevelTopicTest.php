@@ -321,4 +321,66 @@ class LevelTopicTest extends TestCase
                 ->where('sessions.0.topic_teacher_notes', null)
             );
     }
+
+    public function test_levels_are_listed_by_course_and_route_order_not_alphabetically(): void
+    {
+        $this->standard->forceFill(['position' => 1])->save();
+        $this->intensive->forceFill(['position' => 1])->save();
+        Level::factory()->create(['course_id' => $this->course->id, 'name' => 'Advanced Standard', 'position' => 3]);
+        Level::factory()->create(['course_id' => $this->course->id, 'name' => 'Basic Standard', 'position' => 2]);
+        $kids = Course::factory()->create(['name' => 'Kids']);
+        Level::factory()->create(['course_id' => $kids->id, 'name' => 'Kids 1', 'position' => 1]);
+
+        $this->actingAs($this->coordinadorUser())
+            ->get(route('level-topics.index'))
+            ->assertInertia(fn (AssertableInertia $page) => $page
+                ->has('groups', 4)
+                ->where('groups', fn ($groups) => collect($groups)
+                    ->where('course_id', $this->course->id)
+                    ->pluck('group')
+                    ->values()
+                    ->all() === ['Elementary 1', 'Basic', 'Advanced'])
+                ->where('groups', fn ($groups) => collect($groups)->where('course_id', $kids->id)->pluck('group')->values()->all() === ['Kids 1'])
+            );
+    }
+
+    public function test_topics_grid_is_loaded_from_a_file_after_the_existing_topics(): void
+    {
+        $this->topic('Greetings');
+        $file = UploadedFile::fake()->createWithContent('parrilla.csv', "tema,habilidades,observaciones\n"
+            ."Verb to be,\"Listening, Speaking\",Empezar con un video\n"
+            ."\n"
+            ."Present simple,lectura; escritura,\n");
+
+        $this->actingAs($this->coordinadorUser())
+            ->post(route('level-topics.import'), ['group_key' => $this->groupKey($this->standard), 'file' => $file])
+            ->assertSessionHasNoErrors()
+            ->assertRedirect(route('level-topics.index', ['group' => $this->groupKey($this->standard)]));
+
+        $topics = $this->standard->topics();
+        $this->assertSame(['Greetings', 'Verb to be', 'Present simple'], $topics->pluck('name')->all());
+        $this->assertSame(['listening', 'speaking'], $topics[1]->skills);
+        $this->assertSame('Empezar con un video', $topics[1]->teacher_notes);
+        $this->assertSame(['reading', 'writing'], $topics[2]->skills);
+        $this->assertSame([1, 2, 3], $topics->pluck('position')->all());
+    }
+
+    public function test_topics_grid_with_invalid_rows_is_rejected_entirely(): void
+    {
+        $file = UploadedFile::fake()->createWithContent('parrilla.csv', "tema,habilidades,observaciones\n"
+            ."Verb to be,Listening,\n"
+            .",Speaking,\n"
+            ."Colors,Dancing,\n");
+
+        $this->actingAs($this->coordinadorUser())
+            ->post(route('level-topics.import'), ['group_key' => $this->groupKey($this->standard), 'file' => $file])
+            ->assertSessionHasErrors(['row_3', 'row_4']);
+
+        $this->assertSame(0, LevelTopic::query()->count());
+
+        $this->actingAs($this->teacherUser())
+            ->post(route('level-topics.import'), ['group_key' => $this->groupKey($this->standard), 'file' => $file])
+            ->assertForbidden();
+        $this->actingAs($this->coordinadorUser())->get(route('level-topics.template'))->assertOk();
+    }
 }

@@ -56,7 +56,7 @@ class EnrollmentWizardController extends Controller
                 ->get(['id', 'student_id', 'contract_template_id'])
                 ->groupBy('student_id')
                 ->map(fn ($signatures) => $signatures->pluck('template.code')->unique()->values()),
-            'levels' => Level::query()->with(['course:id,name', 'previousLevel:id,name,next_level_id'])->orderBy('name')->get([
+            'levels' => Level::query()->with(['course:id,name', 'previousLevel:id,name,next_level_id'])->inRouteOrder()->get([
                 'id', 'name', 'course_id', 'duration_months', 'required_hours', 'weekly_hours', 'price', 'monthly_fee',
             ]),
             'promotions' => Promotion::query()->where('status', 'activo')->orderBy('name')->get([

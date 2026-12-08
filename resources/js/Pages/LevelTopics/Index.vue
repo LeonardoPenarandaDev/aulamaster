@@ -13,6 +13,7 @@ const props = defineProps({
     groups: Array,
     topics: Array,
     skills: { type: Object, default: () => ({}) },
+    importColumns: { type: Array, default: () => [] },
     filters: Object,
 });
 
@@ -22,12 +23,71 @@ const selectClasses = 'mt-1 block w-full rounded-xl border-slate-200 text-sm sha
 
 const groupFilter = ref(props.filters.group ?? '');
 
+/**
+ * Una pestaña por curso (Kids, Inglés, …), en el orden de los niveles.
+ */
+const courses = computed(() => {
+    const seen = new Map();
+
+    for (const group of props.groups) {
+        if (!seen.has(group.course_id)) {
+            seen.set(group.course_id, { id: group.course_id, name: group.course ?? 'Sin curso', topics: 0 });
+        }
+    }
+
+    for (const topic of props.topics) {
+        const group = props.groups.find((option) => option.key === topic.group_key);
+
+        if (group && seen.has(group.course_id)) {
+            seen.get(group.course_id).topics++;
+        }
+    }
+
+    return [...seen.values()].sort((a, b) => a.name.localeCompare(b.name, 'es'));
+});
+
+const initialCourse = props.groups.find((group) => group.key === props.filters.group)?.course_id ?? null;
+const activeCourse = ref(initialCourse ?? courses.value[0]?.id ?? null);
+
+const courseGroups = computed(() => props.groups.filter((group) => group.course_id === activeCourse.value));
+
+function selectCourse(courseId) {
+    activeCourse.value = courseId;
+    groupFilter.value = '';
+    form.group_key = courseGroups.value[0]?.key ?? form.group_key;
+    importForm.group_key = form.group_key;
+    router.get(route('level-topics.index'), {}, { preserveState: true, preserveScroll: true, replace: true });
+}
+
 const form = useForm({
     group_key: props.filters.group ?? props.groups[0]?.key ?? '',
     name: '',
     skills: [],
     teacher_notes: '',
 });
+
+const importForm = useForm({
+    group_key: form.group_key,
+    file: null,
+});
+
+const importRowErrors = computed(() =>
+    Object.entries(importForm.errors)
+        .filter(([key]) => key.startsWith('row_'))
+        .sort(([a], [b]) => Number(a.slice(4)) - Number(b.slice(4)))
+        .map(([, message]) => message),
+);
+
+function importTopics() {
+    importForm.post(route('level-topics.import'), {
+        preserveScroll: true,
+        forceFormData: true,
+        onSuccess: () => {
+            importForm.reset('file');
+            groupFilter.value = importForm.group_key;
+        },
+    });
+}
 
 const editing = ref(null);
 const editForm = useForm({ name: '', group_key: '', skills: [], teacher_notes: '' });
@@ -37,7 +97,7 @@ const editForm = useForm({ name: '', group_key: '', skills: [], teacher_notes: '
  * también se muestran, para ver qué falta cargar).
  */
 const visibleGroups = computed(() =>
-    props.groups
+    courseGroups.value
         .filter((group) => !groupFilter.value || group.key === groupFilter.value)
         .map((group) => ({ ...group, topics: props.topics.filter((topic) => topic.group_key === group.key) })),
 );
@@ -49,6 +109,7 @@ function groupLabel(group) {
 function applyFilter() {
     if (groupFilter.value) {
         form.group_key = groupFilter.value;
+        importForm.group_key = groupFilter.value;
     }
 
     router.get(route('level-topics.index'), { group: groupFilter.value || undefined }, { preserveState: true, preserveScroll: true, replace: true });
@@ -112,6 +173,20 @@ function deleteTopic(topic) {
                 </div>
 
                 <template v-else>
+                    <nav v-if="courses.length > 1" class="flex flex-wrap gap-2" aria-label="Cursos">
+                        <button
+                            v-for="course in courses"
+                            :key="course.id"
+                            type="button"
+                            class="rounded-full border px-4 py-1.5 text-sm font-medium transition"
+                            :class="course.id === activeCourse ? 'border-indigo-600 bg-indigo-600 text-white' : 'border-slate-200 bg-white text-gray-700 hover:bg-slate-50'"
+                            @click="selectCourse(course.id)"
+                        >
+                            {{ course.name }}
+                            <span class="ml-1 text-xs" :class="course.id === activeCourse ? 'text-indigo-100' : 'text-gray-400'">{{ course.topics }}</span>
+                        </button>
+                    </nav>
+
                     <form class="rounded-2xl border border-slate-200/80 bg-white p-6" @submit.prevent="addTopic">
                         <h3 class="text-base font-semibold text-gray-900">Nuevo tema</h3>
                         <p class="mt-1 text-sm text-gray-500">
@@ -123,7 +198,7 @@ function deleteTopic(topic) {
                             <div>
                                 <InputLabel for="group_key" value="Nivel" />
                                 <select id="group_key" v-model="form.group_key" :class="selectClasses">
-                                    <option v-for="group in groups" :key="group.key" :value="group.key">{{ groupLabel(group) }}</option>
+                                    <option v-for="group in courseGroups" :key="group.key" :value="group.key">{{ groupLabel(group) }}</option>
                                 </select>
                             </div>
                             <div>
@@ -163,11 +238,49 @@ function deleteTopic(topic) {
                         <InputError class="mt-2" :message="form.errors.name || form.errors.group_key || form.errors.skills || form.errors.teacher_notes" />
                     </form>
 
+                    <form class="rounded-2xl border border-slate-200/80 bg-white p-6" @submit.prevent="importTopics">
+                        <div class="flex flex-wrap items-start justify-between gap-3">
+                            <div>
+                                <h3 class="text-base font-semibold text-gray-900">Cargar parrilla</h3>
+                                <p class="mt-1 text-sm text-gray-500">
+                                    Sube los temas de un nivel en CSV o Excel, uno por fila y en el orden en que se ven.
+                                    Columnas: <span v-for="(column, index) in importColumns" :key="column"><code class="rounded bg-slate-100 px-1 text-xs">{{ column }}</code><template v-if="index < importColumns.length - 1">, </template></span>.
+                                    Se agregan después de los temas que ya tiene el nivel.
+                                </p>
+                            </div>
+                            <a :href="route('level-topics.template')" class="text-sm font-medium text-indigo-600 hover:text-indigo-800">Descargar plantilla</a>
+                        </div>
+
+                        <div class="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)_auto] sm:items-end">
+                            <div>
+                                <InputLabel for="import_group_key" value="Nivel" />
+                                <select id="import_group_key" v-model="importForm.group_key" :class="selectClasses">
+                                    <option v-for="group in courseGroups" :key="group.key" :value="group.key">{{ groupLabel(group) }}</option>
+                                </select>
+                            </div>
+                            <div>
+                                <InputLabel for="import_file" value="Archivo" />
+                                <input
+                                    id="import_file"
+                                    type="file"
+                                    accept=".csv,.txt,.xlsx,.xls"
+                                    class="mt-1 block w-full text-sm text-gray-700 file:mr-3 file:rounded-lg file:border-0 file:bg-slate-100 file:px-3 file:py-2 file:text-sm file:font-medium file:text-gray-700 hover:file:bg-slate-200"
+                                    @input="importForm.file = $event.target.files[0] ?? null"
+                                />
+                            </div>
+                            <PrimaryButton :disabled="importForm.processing || !importForm.file">Cargar</PrimaryButton>
+                        </div>
+                        <InputError class="mt-2" :message="importForm.errors.file || importForm.errors.group_key" />
+                        <ul v-if="importRowErrors.length" class="mt-3 space-y-1 rounded-xl bg-rose-50 p-3 text-sm text-rose-700">
+                            <li v-for="message in importRowErrors" :key="message">{{ message }}</li>
+                        </ul>
+                    </form>
+
                     <div class="flex flex-wrap items-center gap-3">
                         <label for="group_filter" class="text-sm font-medium text-gray-700">Ver nivel:</label>
                         <select id="group_filter" v-model="groupFilter" class="rounded-xl border-slate-200 text-sm shadow-sm shadow-slate-100 focus:border-indigo-500 focus:ring-indigo-500" @change="applyFilter">
                             <option value="">Todos los niveles</option>
-                            <option v-for="group in groups" :key="group.key" :value="group.key">{{ groupLabel(group) }}</option>
+                            <option v-for="group in courseGroups" :key="group.key" :value="group.key">{{ groupLabel(group) }}</option>
                         </select>
                     </div>
 

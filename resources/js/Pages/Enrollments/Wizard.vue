@@ -2,6 +2,7 @@
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
 import InputError from '@/Components/InputError.vue';
 import InputLabel from '@/Components/InputLabel.vue';
+import LevelOptions from '@/Components/LevelOptions.vue';
 import PrimaryButton from '@/Components/PrimaryButton.vue';
 import SecondaryButton from '@/Components/SecondaryButton.vue';
 import IdPhotoInput from '@/Components/Contracts/IdPhotoInput.vue';
@@ -361,7 +362,7 @@ const signMethods = [
                             <InputLabel for="level_id" value="Curso / Nivel" />
                             <select id="level_id" v-model="form.level_id" :class="selectClasses">
                                 <option value="" disabled>Elige un nivel</option>
-                                <option v-for="level in levels" :key="level.id" :value="level.id">{{ level.course?.name }} {{ level.name }}</option>
+                                <LevelOptions :levels="levels" />
                             </select>
                             <InputError class="mt-2" :message="form.errors.level_id" />
                             <p v-if="selectedLevel?.previous_level" class="mt-1 text-xs text-gray-500">Requiere haber aprobado {{ selectedLevel.previous_level.name }}.</p>

@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\ImportLevelTopicsRequest;
+use App\Imports\LevelTopicsImport;
 use App\Models\ClassSession;
 use App\Models\Level;
 use App\Models\LevelTopic;
@@ -14,6 +16,8 @@ use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
+use Maatwebsite\Excel\Facades\Excel;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
  * Módulo de temas: cada tema se asigna a un nivel global (curso + grupo de
@@ -50,6 +54,7 @@ class LevelTopicController extends Controller
             'groups' => $groups->values(),
             'skills' => LevelTopic::SKILLS,
             'topics' => $topics->values(),
+            'importColumns' => LevelTopicsImport::COLUMNS,
             'filters' => ['group' => $request->query('group')],
         ]);
     }
@@ -71,6 +76,39 @@ class LevelTopicController extends Controller
         ]);
 
         return back()->with('success', 'Tema agregado.');
+    }
+
+    /**
+     * Download a CSV template for the topics grid ("parrilla"). Se incluye el
+     * BOM UTF-8 para que Excel muestre bien las tildes.
+     */
+    public function template(): StreamedResponse
+    {
+        Gate::authorize('create', Level::class);
+
+        return response()->streamDownload(function () {
+            $output = fopen('php://output', 'w');
+            fwrite($output, 'ï»¿');
+            fputcsv($output, LevelTopicsImport::COLUMNS);
+            fputcsv($output, ['Verb to be', 'Listening, Speaking', 'Empezar con un video corto']);
+            fputcsv($output, ['Present simple', 'Reading, Writing', '']);
+            fclose($output);
+        }, 'parrilla_temas.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);
+    }
+
+    /**
+     * Load the topics grid of a level from CSV/Excel. Se agregan al final de
+     * los temas que ya tiene el nivel.
+     */
+    public function import(ImportLevelTopicsRequest $request): RedirectResponse
+    {
+        [$courseId, $classGroup] = $this->resolveGroup($request->validated('group_key'));
+        $import = new LevelTopicsImport($courseId, $classGroup);
+
+        DB::transaction(fn () => Excel::import($import, $request->file('file')));
+
+        return to_route('level-topics.index', ['group' => $request->validated('group_key')])
+            ->with('success', "Se cargaron {$import->createdCount} temas.");
     }
 
     /**

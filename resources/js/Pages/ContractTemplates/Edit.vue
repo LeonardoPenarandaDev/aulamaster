@@ -40,7 +40,7 @@ const variableGroups = computed(() => {
             : key.startsWith('acudiente.') ? 'Acudiente'
             : key.startsWith('firmante.') ? 'Firmante'
             : key.startsWith('institucion.') ? 'Institución'
-            : ['curso', 'nivel', 'precio_base', 'precio_final', 'intensidad_horaria', 'fecha_inicio', 'fecha_fin_estimada'].includes(key) ? 'Matrícula'
+            : ['curso', 'nivel', 'precio_base', 'precio_final', 'mensualidad', 'duracion_total', 'valor_total', 'matricula.numero', 'intensidad_horaria', 'fecha_inicio', 'fecha_fin_estimada'].includes(key) ? 'Matrícula'
             : 'Otros';
         groups[group].push({ key, label });
     });

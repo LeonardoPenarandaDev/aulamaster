@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\ContractTemplate;
 use App\Models\Enrollment;
 use App\Models\InstitutionSetting;
+use App\Models\Level;
 use App\Models\Student;
 use App\Services\ContractRenderer;
 use Database\Seeders\ActiveEnglishContractTemplatesSeeder;
@@ -130,6 +131,17 @@ class ContractTemplateTest extends TestCase
 
         $this->assertStringStartsWith('Marta Pérez (CC 5212), acudiente de Luis Pérez (TI 1098), pagará $1.080.000 a Instituto Horizonte. {{desconocida}}', $text);
         $this->assertStringEndsWith("CLÁUSULAS ESPECIALES\n\nDescuento por hermanos.", $text);
+    }
+
+    public function test_renderer_fills_the_total_duration_and_total_value_of_the_program(): void
+    {
+        $level = Level::factory()->create(['duration_months' => 4, 'monthly_fee' => 350000]);
+        $enrollment = Enrollment::factory()->create(['level_id' => $level->id, 'final_price' => 1080000, 'monthly_fee' => null]);
+
+        $renderer = app(ContractRenderer::class);
+        $text = $renderer->render('Duración: {{duracion_total}}. Valor total: {{valor_total}}.', $renderer->values($enrollment->student, $enrollment));
+
+        $this->assertSame('Duración: 4 meses. Valor total: $2.480.000.', $text);
     }
 
     public function test_active_english_templates_are_seeded_published_and_fully_rendered(): void

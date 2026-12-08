@@ -37,8 +37,11 @@ function revoke() {
                         <template v-if="imageConsent.granted">
                             Autorizaste a la institución a usar fotos y videos en los que apareces<template v-if="imageConsent.updated_at"> (desde el {{ imageConsent.updated_at }})</template>.
                         </template>
+                        <template v-else-if="imageConsent.answered">
+                            No autorizaste el uso de fotos o videos en los que apareces<template v-if="imageConsent.updated_at"> (desde el {{ imageConsent.updated_at }})</template>, así que la institución no los publicará.
+                        </template>
                         <template v-else>
-                            La institución no tiene tu autorización para usar fotos o videos en los que apareces.
+                            Todavía no has respondido la autorización de uso de imagen. Mientras tanto, la institución no publicará fotos o videos en los que apareces.
                         </template>
                     </p>
                     <DangerButton v-if="imageConsent.granted" type="button" class="mt-3" @click="revoke">Revocar autorización</DangerButton>

@@ -42,6 +42,8 @@ class ContractRenderer
         'precio_base' => 'Precio base de la matrícula',
         'precio_final' => 'Precio final de la matrícula',
         'mensualidad' => 'Valor de la mensualidad',
+        'duracion_total' => 'Duración total del contrato (meses del nivel)',
+        'valor_total' => 'Valor total del programa (matrícula + mensualidades)',
         'matricula.numero' => 'Número de la matrícula',
         'intensidad_horaria' => 'Horas por semana',
         'fecha_inicio' => 'Fecha de inicio',
@@ -88,6 +90,8 @@ class ContractRenderer
             'precio_base' => $money($enrollment?->base_price),
             'precio_final' => $money($enrollment?->final_price),
             'mensualidad' => $money($enrollment?->effectiveMonthlyFee()),
+            'duracion_total' => $this->durationText($enrollment),
+            'valor_total' => $money($this->totalValue($enrollment)),
             'matricula.numero' => $enrollment ? (string) $enrollment->id : '',
             'intensidad_horaria' => $enrollment ? rtrim(rtrim((string) $enrollment->weekly_hours, '0'), '.').' horas por semana' : '',
             'fecha_inicio' => $date($enrollment?->start_date),
@@ -98,6 +102,54 @@ class ContractRenderer
             'fecha' => $date(now()),
             'clausulas_especiales' => $specialClauses ?? '',
         ];
+    }
+
+    /**
+     * Meses que dura la matrícula: los del nivel o, si el nivel no los
+     * tiene, los que hay entre la fecha de inicio y la de finalización.
+     */
+    public function durationMonths(?Enrollment $enrollment): ?int
+    {
+        if (! $enrollment) {
+            return null;
+        }
+
+        if ($enrollment->level?->duration_months) {
+            return (int) $enrollment->level->duration_months;
+        }
+
+        if ($enrollment->start_date && $enrollment->estimated_end_date) {
+            return max(1, (int) round($enrollment->start_date->diffInMonths($enrollment->estimated_end_date)));
+        }
+
+        return null;
+    }
+
+    /**
+     * Valor total del programa: la matrícula más una mensualidad por cada
+     * mes del contrato (parte 14.6 del plan de mejoras).
+     */
+    public function totalValue(?Enrollment $enrollment): ?float
+    {
+        if (! $enrollment || $enrollment->final_price === null) {
+            return null;
+        }
+
+        $months = $this->durationMonths($enrollment);
+        $monthlyFee = $enrollment->effectiveMonthlyFee();
+
+        return (float) $enrollment->final_price + ($months && $monthlyFee ? $months * $monthlyFee : 0);
+    }
+
+    private function durationText(?Enrollment $enrollment): string
+    {
+        $months = $this->durationMonths($enrollment);
+
+        return match (true) {
+            $months === null => '',
+            $months === 1 => '1 mes',
+            default => "{$months} meses",
+        };
     }
 
     /**

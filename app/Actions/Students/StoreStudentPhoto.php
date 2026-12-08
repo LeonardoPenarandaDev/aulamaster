@@ -12,12 +12,12 @@ class StoreStudentPhoto
     /**
      * Lado máximo de la foto guardada, en píxeles.
      */
-    private const MAX_SIZE = 600;
+    private const MAX_SIZE = 1200;
 
     /**
      * Guarda la foto de perfil del estudiante en el disco privado, girada
-     * según la cámara y reducida a 600 px para que pese poco. Reemplaza la
-     * foto anterior.
+     * según la cámara y reducida a 1200 px. Se reduce con remuestreo (no con
+     * imagescale) para que no quede pixelada. Reemplaza la foto anterior.
      */
     public function handle(Student $student, UploadedFile $file): string
     {
@@ -47,10 +47,15 @@ class StoreStudentPhoto
         $width = imagesx($image);
         $height = imagesy($image);
         $scale = min(1, self::MAX_SIZE / max($width, $height));
-        $resized = imagescale($image, (int) round($width * $scale), (int) round($height * $scale));
+        $newWidth = (int) round($width * $scale);
+        $newHeight = (int) round($height * $scale);
+
+        $resized = imagecreatetruecolor($newWidth, $newHeight);
+        imagefill($resized, 0, 0, (int) imagecolorallocate($resized, 255, 255, 255));
+        imagecopyresampled($resized, $image, 0, 0, 0, 0, $newWidth, $newHeight, $width, $height);
 
         ob_start();
-        imagejpeg($resized, null, 85);
+        imagejpeg($resized, null, 90);
 
         return (string) ob_get_clean();
     }
