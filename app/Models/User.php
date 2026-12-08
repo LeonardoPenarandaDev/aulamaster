@@ -48,7 +48,21 @@ class User extends Authenticatable
             'password' => 'hashed',
             'is_active' => 'boolean',
             'must_change_password' => 'boolean',
+            'privacy_policy_accepted_at' => 'datetime',
         ];
+    }
+
+    /**
+     * Si la institución publicó una política de tratamiento de datos más
+     * reciente que la que aceptó el usuario, debe aceptarla antes de seguir
+     * (parte 15.1 del plan de mejoras).
+     */
+    public function mustAcceptPrivacyPolicy(): bool
+    {
+        $version = InstitutionSetting::privacyPolicyVersion();
+
+        return $version !== null
+            && ($this->privacy_policy_accepted_at === null || $this->privacy_policy_accepted_at->lt($version));
     }
 
     /**

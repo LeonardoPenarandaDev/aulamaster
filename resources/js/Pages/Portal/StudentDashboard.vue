@@ -6,7 +6,7 @@ import PortalEmptyState from '@/Components/Portal/PortalEmptyState.vue';
 import PortalStat from '@/Components/Portal/PortalStat.vue';
 import PortalLayout from '@/Layouts/PortalLayout.vue';
 import StudentAvatar from '@/Components/StudentAvatar.vue';
-import { Head, usePage } from '@inertiajs/vue3';
+import { Head, Link, usePage } from '@inertiajs/vue3';
 import { computed } from 'vue';
 
 /**
@@ -162,7 +162,7 @@ function longDate(value) {
                 <ul class="divide-y divide-gray-100">
                     <li v-for="certificate in data.certificates" :key="certificate.enrollment_id" class="flex flex-wrap items-center justify-between gap-2 py-3 text-sm">
                         <span class="text-gray-900">{{ certificate.course }} {{ certificate.level }}</span>
-                        <a :href="route('student-certificates.download', certificate.enrollment_id)" class="font-semibold text-indigo-600 hover:text-indigo-800">Descargar PDF</a>
+                        <Link :href="route('student-documents.index')" class="font-semibold text-indigo-600 hover:text-indigo-800">Solicitar certificado</Link>
                     </li>
                 </ul>
             </PortalCard>

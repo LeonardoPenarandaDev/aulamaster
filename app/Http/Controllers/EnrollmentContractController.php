@@ -9,9 +9,11 @@ use App\Actions\Contracts\ResolveContractSigner;
 use App\Actions\Contracts\SendContractsForSigning;
 use App\Actions\Contracts\SignContract;
 use App\Actions\Contracts\VoidContract;
+use App\Actions\Notifications\NotifyStudent;
 use App\Http\Requests\SignContractInOfficeRequest;
 use App\Models\ContractSignature;
 use App\Models\Enrollment;
+use App\Notifications\EnrollmentDocumentsNotification;
 use App\Services\ContractRenderer;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -75,6 +77,30 @@ class EnrollmentContractController extends Controller
                 'phone' => $result['signer']['phone'],
                 'signer_name' => $result['signer']['name'],
             ]);
+    }
+
+    /**
+     * Send the enrollment documents (signed contracts and student manual) by
+     * email to the student, and to the guardian if the student is a minor
+     * (parte 15.3 del plan de mejoras).
+     */
+    public function sendDocuments(Enrollment $enrollment, NotifyStudent $notifyStudent): RedirectResponse
+    {
+        Gate::authorize('manage', ContractSignature::class);
+
+        $student = $enrollment->student;
+        $recipients = array_values(array_unique(array_filter([
+            $student->user?->email ?? $student->email,
+            $student->isMinor() ? $student->guardian_email : null,
+        ])));
+
+        if ($recipients === []) {
+            return back()->with('error', 'El estudiante no tiene correo registrado. Envía los documentos por WhatsApp.');
+        }
+
+        $notifyStudent->handleWithGuardian($student, new EnrollmentDocumentsNotification($enrollment));
+
+        return back()->with('success', 'Documentos enviados por correo a '.implode(' y ', $recipients).'.');
     }
 
     /**

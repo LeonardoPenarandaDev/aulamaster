@@ -4,25 +4,22 @@ namespace App\Http\Controllers;
 
 use App\Actions\Contracts\GenerateEnrollmentContracts;
 use App\Actions\Contracts\ResolveContractSigner;
+use App\Actions\Documents\RenderStudentDocument;
 use App\Actions\Evaluations\PromoteToNextLevel;
 use App\Actions\Pricing\CalculateEnrollmentPrice;
 use App\Http\Requests\StoreEnrollmentRequest;
 use App\Http\Requests\UpdateEnrollmentRequest;
-use App\Models\AuditLog;
 use App\Models\ContractSignature;
+use App\Models\DocumentRequest;
 use App\Models\Enrollment;
-use App\Models\InstitutionSetting;
 use App\Models\Level;
 use App\Models\Promotion;
 use App\Models\Referral;
 use App\Models\Student;
-use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Http\Response as HttpResponse;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -208,42 +205,26 @@ class EnrollmentController extends Controller
 
     /**
      * Emitir el certificado de nivel aprobado en PDF (Fase 16 del checklist).
-     * Siempre bajo pedido del admin, nunca automático; cada emisión queda
-     * registrada en Auditoría aunque no exista un cambio de modelo que el
-     * AuditObserver pueda capturar por su cuenta.
+     * El personal lo descarga cuando quiera; el estudiante, solo después de
+     * solicitarlo y de que se valide el pago (parte 15.4 del plan de
+     * mejoras). Cada emisión queda registrada en la auditoría.
      */
-    public function certificate(Enrollment $enrollment): HttpResponse
+    public function certificate(Request $request, Enrollment $enrollment, RenderStudentDocument $renderDocument): HttpResponse|RedirectResponse
     {
         Gate::authorize('view', $enrollment);
 
-        abort_unless($enrollment->status === 'aprobada', 422, 'El certificado solo puede emitirse para matrículas aprobadas.');
+        if ($request->user()->hasRole('estudiante') && $enrollment->status === 'aprobada') {
+            $hasValidatedRequest = DocumentRequest::query()
+                ->where('enrollment_id', $enrollment->id)
+                ->where('type', 'certificado')
+                ->where('status', 'validado')
+                ->exists();
 
-        $enrollment->load(['student', 'level.course']);
-        $institution = InstitutionSetting::current();
+            if (! $hasValidatedRequest) {
+                return to_route('student-documents.index')->with('error', 'Para descargar el certificado, solicítalo y espera a que validemos el pago.');
+            }
+        }
 
-        $pdf = Pdf::loadView('certificates.enrollment', [
-            'enrollment' => $enrollment,
-            'institution' => $institution,
-            'logoPath' => $institution->logo_path ? Storage::disk('public')->path($institution->logo_path) : null,
-        ]);
-
-        $user = Auth::user();
-        AuditLog::create([
-            'user_id' => $user?->id,
-            'user_name' => $user?->name,
-            'role' => $user?->getRoleNames()->first(),
-            'action' => 'emitido',
-            'module' => 'certificados',
-            'auditable_type' => Enrollment::class,
-            'auditable_id' => $enrollment->id,
-            'description' => "Certificado de {$enrollment->student->name} ({$enrollment->level->name}) emitido",
-            'old_values' => null,
-            'new_values' => null,
-            'ip_address' => request()->ip(),
-        ]);
-
-        $fileName = Str::slug($enrollment->student->name).'-'.Str::slug($enrollment->level->name).'.pdf';
-
-        return $pdf->download($fileName);
+        return $renderDocument->download('certificado', $enrollment);
     }
 }

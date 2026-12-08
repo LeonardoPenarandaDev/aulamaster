@@ -83,12 +83,12 @@ Las fases 8 a 14 salen de la revisión de la plataforma hecha por la institució
 
 ### Fase 9: legal, documentos y entrega de accesos
 
-- [ ] Aviso de cookies y aceptación de tratamiento de datos (Habeas Data) con casilla de verificación. (Parte 15.1)
-- [ ] Activar las políticas. (Parte 15.1)
-- [ ] Cargar el manual del estudiante y la ficha de matrícula. (Parte 15.2)
-- [ ] Enviar al estudiante su contraseña por correo o WhatsApp. (Parte 15.3; requiere fase 7 o fase 6)
-- [ ] Enviar los documentos de la matrícula por correo o WhatsApp. (Parte 15.3; requiere fase 7 o fase 6)
-- [ ] Generar constancias de estudio y certificados automáticamente, solo con el pago cargado y validado. (Parte 15.4)
+- [x] Aviso de cookies y aceptación de tratamiento de datos (Habeas Data) con casilla de verificación. (Parte 15.1)
+- [x] Activar las políticas. (Parte 15.1)
+- [x] Cargar el manual del estudiante y la ficha de matrícula. (Parte 15.2)
+- [x] Enviar al estudiante su contraseña por correo o WhatsApp. (Parte 15.3; requiere fase 7 o fase 6)
+- [x] Enviar los documentos de la matrícula por correo o WhatsApp. (Parte 15.3; requiere fase 7 o fase 6)
+- [x] Generar constancias de estudio y certificados automáticamente, solo con el pago cargado y validado. (Parte 15.4)
 
 ### Fase 10: comunicación
 
@@ -511,19 +511,24 @@ Se envía un mensaje automático **desde el número de la institución** cuando 
 - Aviso de cookies en las páginas públicas y en el login.
 - Casilla obligatoria "Acepto la política de tratamiento de datos personales" al primer ingreso, guardando la fecha y la versión aceptada.
 - Páginas públicas con las políticas, enlazadas desde el pie de página.
+- Las políticas se **activan** al escribir su texto en "Configuración institucional". Si cambia el texto de la política de datos, todos deben aceptarla de nuevo. El aviso de cookies informa que solo se usan cookies necesarias.
 
 ### 15.2 Manual del estudiante y ficha de matrícula
 - El **manual del estudiante** (hoy en la página web) se carga como PDF y queda visible en el portal del alumno.
-- La **ficha de matrícula** se genera en PDF desde los datos del estudiante y su matrícula.
+- La **ficha de matrícula** ya existe como plantilla de contrato ("Ficha de registro de matrícula"): se genera, se firma y se guarda en PDF con los demás contratos de la matrícula.
 
 ### 15.3 Envío de accesos y documentos
 - Al crear el usuario del estudiante, o al restablecer su contraseña (parte 2), se le envía su contraseña temporal por correo o WhatsApp.
 - Al terminar la matrícula se le envían los documentos: contratos firmados, ficha de matrícula y manual del estudiante.
 - Mientras no estén las fases 6 y 7, se usa el botón de WhatsApp Web con el mensaje listo, como en la firma a distancia (parte 6.8).
+- El correo con la contraseña no se guarda en el centro de notificaciones ni en la cola de trabajos.
+- Los documentos se envían desde la pestaña "Contratos" de la matrícula ("Enviar por correo" o "Enviar por WhatsApp") y también van adjuntos en el correo de matrícula activa.
 
 ### 15.4 Constancias y certificados
 - Formatos de **constancia de estudio** y **certificado** generados en PDF con los datos del estudiante.
-- El estudiante los solicita; solo puede descargarlos cuando el pago esté cargado y validado por el personal.
+- El estudiante los solicita desde "Documentos" en su portal y puede subir el comprobante de pago (foto o PDF).
+- El admin o el cajero validan el pago en "Finanzas → Constancias y certificados": se registra como pago `pagado` y el estudiante ya puede descargar el documento. También pueden rechazar la solicitud con un motivo. La secretaria solo consulta.
+- El certificado de nivel aprobado, que antes se descargaba libremente, ahora también pasa por esta validación.
 
 ---
 

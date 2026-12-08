@@ -16,6 +16,7 @@ use App\Http\Controllers\CollectionController;
 use App\Http\Controllers\ContractTemplateController;
 use App\Http\Controllers\CourseController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\DocumentRequestController;
 use App\Http\Controllers\EnrollmentContractController;
 use App\Http\Controllers\EnrollmentController;
 use App\Http\Controllers\EnrollmentWizardController;
@@ -28,7 +29,9 @@ use App\Http\Controllers\LevelController;
 use App\Http\Controllers\LevelTopicController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\PaymentController;
+use App\Http\Controllers\PolicyController;
 use App\Http\Controllers\PortalAccessController;
+use App\Http\Controllers\PrivacyConsentController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PromotionController;
 use App\Http\Controllers\RecoveryController;
@@ -41,7 +44,9 @@ use App\Http\Controllers\StudentAccountController;
 use App\Http\Controllers\StudentChecklistController;
 use App\Http\Controllers\StudentContractController;
 use App\Http\Controllers\StudentController;
+use App\Http\Controllers\StudentDocumentController;
 use App\Http\Controllers\StudentImportController;
+use App\Http\Controllers\StudentManualController;
 use App\Http\Controllers\StudentMaterialController;
 use App\Http\Controllers\StudentPhotoController;
 use App\Http\Controllers\StudentScheduleController;
@@ -52,9 +57,16 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/', fn () => to_route(auth()->check() ? 'dashboard' : 'login'));
 
+// Políticas públicas (parte 15.1 del plan de mejoras).
+Route::get('politicas/{policy}', [PolicyController::class, 'show'])->name('policies.show');
+
 Route::get('/dashboard', [DashboardController::class, 'index'])->middleware(['auth', 'verified'])->name('dashboard');
 
 Route::middleware('auth')->group(function () {
+    Route::get('aceptar-politicas', [PrivacyConsentController::class, 'show'])->name('privacy-consent.show');
+    Route::post('aceptar-politicas', [PrivacyConsentController::class, 'store'])->name('privacy-consent.store');
+    Route::get('manual-del-estudiante', [StudentManualController::class, 'show'])->name('student-manual.show');
+
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
@@ -157,6 +169,7 @@ Route::middleware(['auth', 'verified', 'role:admin|secretaria'])->group(function
     Route::post('enrollments/asistente', [EnrollmentWizardController::class, 'store'])->name('enrollments.wizard.store');
     Route::post('enrollments/{enrollment}/contracts', [EnrollmentContractController::class, 'store'])->name('enrollments.contracts.store');
     Route::post('enrollments/{enrollment}/contracts/send', [EnrollmentContractController::class, 'send'])->name('enrollments.contracts.send');
+    Route::post('enrollments/{enrollment}/documents/send', [EnrollmentContractController::class, 'sendDocuments'])->name('enrollments.documents.send');
     Route::get('enrollments/{enrollment}/contracts/sign', [EnrollmentContractController::class, 'signInOffice'])->name('enrollments.contracts.sign');
     Route::post('contract-signatures/{contract_signature}/sign', [EnrollmentContractController::class, 'storeOfficeSignature'])->name('contract-signatures.sign');
     Route::post('contract-signatures/{contract_signature}/void', [EnrollmentContractController::class, 'void'])->name('contract-signatures.void');
@@ -205,6 +218,21 @@ Route::middleware(['auth', 'verified', 'role:estudiante'])->group(function () {
     Route::delete('mis-horarios/{class_session}/cupo', [ClassBookingController::class, 'destroy'])->name('class-bookings.destroy');
     Route::get('mi-material', [StudentMaterialController::class, 'index'])->name('student-materials.index');
     Route::get('mis-certificados/{enrollment}', [EnrollmentController::class, 'certificate'])->name('student-certificates.download');
+    Route::get('mis-documentos', [StudentDocumentController::class, 'index'])->name('student-documents.index');
+    Route::post('mis-documentos', [StudentDocumentController::class, 'store'])->name('student-documents.store');
+});
+
+// Constancias y certificados (parte 15.4 del plan de mejoras): el personal
+// valida el pago; el estudiante descarga el documento cuando está listo.
+Route::middleware(['auth', 'verified', 'role:admin|cajero|secretaria'])->group(function () {
+    Route::get('solicitudes-documentos', [DocumentRequestController::class, 'index'])->name('document-requests.index');
+    Route::post('solicitudes-documentos/{document_request}/validar', [DocumentRequestController::class, 'approve'])->name('document-requests.approve');
+    Route::post('solicitudes-documentos/{document_request}/rechazar', [DocumentRequestController::class, 'reject'])->name('document-requests.reject');
+});
+
+Route::middleware(['auth', 'verified', 'role:admin|cajero|secretaria|estudiante'])->group(function () {
+    Route::get('documentos/{document_request}/descargar', [StudentDocumentController::class, 'download'])->name('document-requests.download');
+    Route::get('documentos/{document_request}/comprobante', [StudentDocumentController::class, 'receipt'])->name('document-requests.receipt');
 });
 
 // Pago en línea con Wompi (Fase 17): lo inicia el propio estudiante desde su

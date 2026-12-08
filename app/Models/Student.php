@@ -131,6 +131,11 @@ class Student extends Model
         return $this->hasMany(ContractSignature::class);
     }
 
+    public function documentRequests(): HasMany
+    {
+        return $this->hasMany(DocumentRequest::class);
+    }
+
     public function payments(): HasMany
     {
         return $this->hasMany(Payment::class);

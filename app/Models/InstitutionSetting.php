@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
 
@@ -23,6 +24,10 @@ use Illuminate\Support\Facades\Storage;
     'late_fee_percentage',
     'payment_reminder_days',
     'overdue_alert_days',
+    'privacy_policy',
+    'privacy_policy_updated_at',
+    'cookies_policy',
+    'student_manual_path',
 ])]
 class InstitutionSetting extends Model
 {
@@ -54,6 +59,13 @@ class InstitutionSetting extends Model
         600 => 0.0, 700 => -0.16, 800 => -0.3, 900 => -0.44, 950 => -0.6,
     ];
 
+    protected function casts(): array
+    {
+        return [
+            'privacy_policy_updated_at' => 'datetime',
+        ];
+    }
+
     /**
      * This table holds a single configuration row, same singleton pattern
      * as RecoverySetting: `id` isn't fillable, so we never key on a
@@ -71,7 +83,7 @@ class InstitutionSetting extends Model
      * del navegador, barra lateral, login y portal). Se lee en cada página,
      * así que se guarda en caché hasta que cambie la configuración.
      *
-     * @return array{name: string, logo_url: string|null, primary_color: string, accent_color: string, sidebar_style: string, palette_css: string}
+     * @return array{name: string, logo_url: string|null, primary_color: string, accent_color: string, sidebar_style: string, palette_css: string, policies: array{privacy: bool, cookies: bool}, privacy_policy_version: string|null, has_student_manual: bool}
      */
     public static function branding(): array
     {
@@ -87,8 +99,25 @@ class InstitutionSetting extends Model
                 'accent_color' => $accent,
                 'sidebar_style' => array_key_exists((string) $settings->sidebar_style, self::SIDEBAR_STYLES) ? $settings->sidebar_style : 'color',
                 'palette_css' => self::paletteCss($primary, $accent),
+                'policies' => [
+                    'privacy' => filled($settings->privacy_policy),
+                    'cookies' => filled($settings->cookies_policy),
+                ],
+                'privacy_policy_version' => filled($settings->privacy_policy) ? $settings->privacy_policy_updated_at?->toIso8601String() : null,
+                'has_student_manual' => (bool) $settings->student_manual_path,
             ];
         });
+    }
+
+    /**
+     * Fecha de la política de tratamiento de datos vigente, o null si la
+     * institución todavía no la ha publicado (parte 15.1 del plan de mejoras).
+     */
+    public static function privacyPolicyVersion(): ?Carbon
+    {
+        $version = static::branding()['privacy_policy_version'] ?? null;
+
+        return $version ? Carbon::parse($version) : null;
     }
 
     public static function forgetBranding(): void

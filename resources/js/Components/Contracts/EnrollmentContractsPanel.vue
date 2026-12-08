@@ -85,6 +85,17 @@ async function copyLink() {
 }
 
 const signerLabel = computed(() => (props.contracts.signer.role === 'acudiente' ? 'Acudiente' : 'Estudiante'));
+
+// Documentos de la matrícula (parte 15.3 del plan de mejoras): por correo
+// van adjuntos; por WhatsApp se envía el enlace para verlos en el portal.
+const hasSignedContracts = computed(() => props.contracts.items.some((contract) => contract.status === 'firmado'));
+const documentsForm = useForm({});
+
+function sendDocumentsByEmail() {
+    documentsForm.post(route('enrollments.documents.send', props.enrollment.id), { preserveScroll: true });
+}
+
+const documentsWhatsappMessage = computed(() => `Hola ${props.contracts.signer.name ?? ''}, los documentos de la matrícula (contratos firmados y manual del estudiante) ya están disponibles en la plataforma, en "Documentos": ${route('login')}`);
 </script>
 
 <template>
@@ -214,6 +225,21 @@ const signerLabel = computed(() => (props.contracts.signer.role === 'acudiente' 
                     </tr>
                 </tbody>
             </table>
+        </div>
+
+        <div v-if="hasSignedContracts" class="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-md border border-gray-200 p-4 text-sm">
+            <p class="text-gray-700">Enviar los documentos de la matrícula: contratos firmados y manual del estudiante.</p>
+            <div class="flex flex-wrap items-center gap-3">
+                <SecondaryButton type="button" :disabled="documentsForm.processing" @click="sendDocumentsByEmail">Enviar por correo</SecondaryButton>
+                <a
+                    :href="whatsappUrl(contracts.signer.phone, documentsWhatsappMessage)"
+                    target="_blank"
+                    rel="noopener"
+                    class="font-medium text-green-700 hover:text-green-900"
+                >
+                    Enviar por WhatsApp
+                </a>
+            </div>
         </div>
 
         <p v-else-if="!contracts.pendingTemplates.length" class="mt-4 text-sm text-gray-500">

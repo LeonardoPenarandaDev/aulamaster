@@ -23,6 +23,7 @@ class InstitutionSettingController extends Controller
             'settings' => [
                 ...$settings->toArray(),
                 'logo_url' => $settings->logoUrl(),
+                'student_manual_url' => $settings->student_manual_path ? route('student-manual.show') : null,
             ],
         ]);
     }
@@ -34,7 +35,7 @@ class InstitutionSettingController extends Controller
     public function update(UpdateInstitutionSettingRequest $request): RedirectResponse
     {
         $settings = InstitutionSetting::current();
-        $data = $request->safe()->except('logo');
+        $data = $request->safe()->except(['logo', 'student_manual', 'remove_student_manual']);
 
         if ($request->hasFile('logo')) {
             if ($settings->logo_path) {
@@ -42,6 +43,21 @@ class InstitutionSettingController extends Controller
             }
 
             $data['logo_path'] = $request->file('logo')->store('institution', 'public');
+        }
+
+        if ($request->hasFile('student_manual') || $request->boolean('remove_student_manual')) {
+            if ($settings->student_manual_path) {
+                Storage::disk('local')->delete($settings->student_manual_path);
+            }
+
+            $data['student_manual_path'] = $request->hasFile('student_manual')
+                ? $request->file('student_manual')->storeAs('institution', 'manual-del-estudiante-'.now()->format('YmdHis').'.pdf', 'local')
+                : null;
+        }
+
+        // Si cambia la política de datos, todos deben aceptarla de nuevo.
+        if (array_key_exists('privacy_policy', $data) && trim((string) $data['privacy_policy']) !== trim((string) $settings->privacy_policy)) {
+            $data['privacy_policy_updated_at'] = filled($data['privacy_policy']) ? now() : null;
         }
 
         $settings->update($data);

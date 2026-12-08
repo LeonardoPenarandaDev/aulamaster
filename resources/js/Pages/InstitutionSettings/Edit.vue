@@ -25,8 +25,14 @@ const form = useForm({
     late_fee_percentage: props.settings.late_fee_percentage ?? 0,
     payment_reminder_days: props.settings.payment_reminder_days ?? 2,
     overdue_alert_days: props.settings.overdue_alert_days ?? 10,
+    privacy_policy: props.settings.privacy_policy ?? '',
+    cookies_policy: props.settings.cookies_policy ?? '',
     logo: null,
+    student_manual: null,
+    remove_student_manual: false,
 });
+
+const textareaClasses = 'mt-1 block w-full rounded-xl border-slate-200 text-sm shadow-sm shadow-slate-100 focus:border-indigo-500 focus:ring-indigo-500';
 
 const logoPreview = ref(props.settings.logo_url);
 
@@ -162,6 +168,54 @@ function submit() {
                                 La mensualidad se genera el día 1 y vence el día límite. Al día siguiente pasa a "vencido" y el estudiante queda
                                 bloqueado hasta pagar o tener un acuerdo de pago.
                             </p>
+                        </div>
+
+                        <div class="border-t border-gray-100 pt-6">
+                            <h3 class="text-sm font-medium text-gray-900">Manual del estudiante</h3>
+                            <p class="mt-1 text-xs text-gray-500">PDF de máximo 5 MB. Los estudiantes lo ven en su portal y se envía con los documentos de la matrícula.</p>
+                            <div class="mt-3 flex flex-wrap items-center gap-4">
+                                <a
+                                    v-if="settings.student_manual_url && !form.remove_student_manual"
+                                    :href="settings.student_manual_url"
+                                    target="_blank"
+                                    class="text-sm font-medium text-indigo-600 hover:text-indigo-800"
+                                >
+                                    Ver manual actual
+                                </a>
+                                <input
+                                    type="file"
+                                    accept="application/pdf"
+                                    class="block text-sm text-gray-600 file:mr-4 file:rounded-md file:border-0 file:bg-indigo-50 file:px-4 file:py-2 file:text-sm file:font-semibold file:text-indigo-700 hover:file:bg-indigo-100"
+                                    @input="form.student_manual = $event.target.files[0] ?? null"
+                                />
+                                <label v-if="settings.student_manual_url" class="flex items-center gap-2 text-sm text-gray-600">
+                                    <input v-model="form.remove_student_manual" type="checkbox" class="rounded border-gray-300 text-rose-600 focus:ring-rose-500" />
+                                    Quitar el manual
+                                </label>
+                            </div>
+                            <InputError class="mt-2" :message="form.errors.student_manual" />
+                        </div>
+
+                        <div class="border-t border-gray-100 pt-6">
+                            <h3 class="text-sm font-medium text-gray-900">Políticas</h3>
+                            <p class="mt-1 text-xs text-gray-500">
+                                Las políticas se activan cuando escribes su texto. Con la política de tratamiento de datos publicada, cada usuario
+                                debe aceptarla con una casilla al entrar. Si cambias el texto, todos deben aceptarla de nuevo.
+                            </p>
+                            <div class="mt-4">
+                                <InputLabel for="privacy_policy" value="Política de tratamiento de datos personales (Habeas Data)" />
+                                <textarea id="privacy_policy" v-model="form.privacy_policy" rows="8" :class="textareaClasses" placeholder="Pega aquí el texto aprobado por el abogado. Deja una línea en blanco entre párrafos." />
+                                <p v-if="settings.privacy_policy_updated_at" class="mt-1 text-xs text-gray-500">
+                                    Vigente desde el {{ new Date(settings.privacy_policy_updated_at).toLocaleString('es-CO') }} ·
+                                    <a :href="route('policies.show', 'datos-personales')" target="_blank" class="text-indigo-600 hover:text-indigo-800">ver publicada</a>
+                                </p>
+                                <InputError class="mt-2" :message="form.errors.privacy_policy" />
+                            </div>
+                            <div class="mt-4">
+                                <InputLabel for="cookies_policy" value="Política de cookies" />
+                                <textarea id="cookies_policy" v-model="form.cookies_policy" rows="5" :class="textareaClasses" />
+                                <InputError class="mt-2" :message="form.errors.cookies_policy" />
+                            </div>
                         </div>
 
                         <PrimaryButton :disabled="form.processing">Guardar</PrimaryButton>

@@ -1,4 +1,5 @@
 <script setup>
+import CredentialsNotice from '@/Components/CredentialsNotice.vue';
 import Dropdown from '@/Components/Dropdown.vue';
 import DropdownLink from '@/Components/DropdownLink.vue';
 import Icon from '@/Components/Icon.vue';
@@ -37,6 +38,7 @@ const navigation = computed(() => [
             { label: 'Horarios disponibles', icon: 'clock', route: 'student-schedule.index', active: ['student-schedule.*'], show: has('estudiante') },
             { label: 'Material de clase', icon: 'folder', route: 'student-materials.index', active: ['student-materials.*'], show: has('estudiante') },
             { label: 'Mis contratos', icon: 'document', route: 'student-contracts.index', active: ['student-contracts.*'], show: has('estudiante') },
+            { label: 'Mis documentos', icon: 'document', route: 'student-documents.index', active: ['student-documents.*'], show: has('estudiante') },
         ],
     },
     {
@@ -76,6 +78,7 @@ const navigation = computed(() => [
         items: [
             { label: 'Pagos', icon: 'wallet', route: 'payments.index', active: ['payments.*'], show: true },
             { label: 'Cartera en mora', icon: 'alert-triangle', route: 'collections.index', active: ['collections.*'], show: true },
+            { label: 'Constancias y certificados', icon: 'document', route: 'document-requests.index', active: ['document-requests.*'], show: true },
             { label: 'Promociones', icon: 'coins', route: 'promotions.index', active: ['promotions.*', 'referrals.*'], show: has('admin', 'cajero') },
             { label: 'Reportes', icon: 'chart', route: 'reports.index', active: ['reports.*'], show: has('admin', 'cajero') },
         ],
@@ -224,6 +227,8 @@ onBeforeUnmount(removeListener);
                     {{ page.props.flash.error }}
                 </div>
             </div>
+
+            <CredentialsNotice />
 
             <main>
                 <slot />

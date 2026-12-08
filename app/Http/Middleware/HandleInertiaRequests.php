@@ -47,6 +47,7 @@ class HandleInertiaRequests extends Middleware
                 'success' => fn () => $request->session()->get('success'),
                 'error' => fn () => $request->session()->get('error'),
                 'contractLink' => fn () => $request->session()->get('contractLink'),
+                'credentials' => fn () => $request->session()->get('credentials'),
             ],
             'notifications' => [
                 'unreadCount' => fn () => $request->user()?->unreadNotifications()->count() ?? 0,

@@ -25,13 +25,17 @@ const navigation = computed(() => (isStudent.value
         { label: 'Calendario', icon: 'calendar', route: 'calendar.index', active: 'calendar.*' },
         { label: 'Horarios', icon: 'clock', route: 'student-schedule.index', active: 'student-schedule.*' },
         { label: 'Material', icon: 'folder', route: 'student-materials.index', active: 'student-materials.*' },
-        { label: 'Contratos', icon: 'document', route: 'student-contracts.index', active: 'student-contracts.*' },
+        { label: 'Documentos', icon: 'document', route: 'student-documents.index', active: ['student-documents.*', 'student-contracts.*'] },
     ]
     : [
         { label: 'Inicio', icon: 'home', route: 'dashboard', active: 'dashboard' },
         { label: 'Calendario', icon: 'calendar', route: 'calendar.index', active: 'calendar.*' },
         { label: 'Mi perfil', icon: 'user', route: 'profile.edit', active: 'profile.*' },
     ]));
+
+function isActive(item) {
+    return [].concat(item.active).some((pattern) => route().current(pattern));
+}
 
 const { isDark } = useTheme();
 
@@ -65,7 +69,7 @@ const background = computed(() => {
                         :key="item.route"
                         :href="route(item.route)"
                         class="flex items-center gap-1.5 rounded-xl px-3 py-2 text-sm font-medium transition"
-                        :class="route().current(item.active) ? 'bg-indigo-50 text-indigo-700' : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900'"
+                        :class="isActive(item) ? 'bg-indigo-50 text-indigo-700' : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900'"
                     >
                         <Icon :name="item.icon" class="h-4 w-4" />
                         {{ item.label }}
@@ -108,7 +112,7 @@ const background = computed(() => {
                     :key="item.route"
                     :href="route(item.route)"
                     class="flex flex-1 flex-col items-center gap-0.5 py-2 text-[11px] font-medium"
-                    :class="route().current(item.active) ? 'text-indigo-600' : 'text-gray-500'"
+                    :class="isActive(item) ? 'text-indigo-600' : 'text-gray-500'"
                 >
                     <Icon :name="item.icon" class="h-6 w-6" />
                     {{ item.label }}

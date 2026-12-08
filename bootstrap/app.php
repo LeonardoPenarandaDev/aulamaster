@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\EnsurePasswordIsChanged;
+use App\Http\Middleware\EnsurePrivacyPolicyAccepted;
 use App\Http\Middleware\EnsureStudentIsUpToDate;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\ImpersonateStudentInTab;
@@ -24,6 +25,7 @@ return Application::configure(basePath: dirname(__DIR__))
             HandleInertiaRequests::class,
             AddLinkHeadersForPreloadedAssets::class,
             EnsurePasswordIsChanged::class,
+            EnsurePrivacyPolicyAccepted::class,
             EnsureStudentIsUpToDate::class,
         ]);
 

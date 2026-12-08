@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Actions\Students\EvaluateStudentChecklist;
 use App\Actions\Students\StoreStudentPhoto;
+use App\Actions\Users\SendPortalCredentials;
 use App\Http\Requests\StoreStudentRequest;
 use App\Http\Requests\UpdateStudentRequest;
 use App\Models\ContractSignature;
@@ -77,9 +78,9 @@ class StudentController extends Controller
     /**
      * Store a newly created resource in storage.
      */
-    public function store(StoreStudentRequest $request, StoreStudentPhoto $storePhoto): RedirectResponse
+    public function store(StoreStudentRequest $request, StoreStudentPhoto $storePhoto, SendPortalCredentials $sendCredentials): RedirectResponse
     {
-        DB::transaction(function () use ($request, $storePhoto) {
+        $user = DB::transaction(function () use ($request, $storePhoto) {
             $student = Student::create($request->safe()->except(['password', 'photo']));
 
             if ($request->hasFile('photo')) {
@@ -94,12 +95,20 @@ class StudentController extends Controller
                 ]);
                 $user->assignRole('estudiante');
                 $student->update(['user_id' => $user->id]);
+
+                return $user->setRelation('student', $student);
             }
+
+            return null;
         });
 
-        return to_route('students.index')->with('success', $request->filled('password')
-            ? 'Estudiante registrado con acceso al portal.'
-            : 'Estudiante registrado correctamente.');
+        if (! $user) {
+            return to_route('students.index')->with('success', 'Estudiante registrado correctamente.');
+        }
+
+        return to_route('students.index')
+            ->with('success', 'Estudiante registrado con acceso al portal.')
+            ->with('credentials', $sendCredentials->handle($user, $request->validated('password')));
     }
 
     /**

@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Attendance;
 use App\Models\ClassSession;
+use App\Models\DocumentRequest;
 use App\Models\Enrollment;
 use App\Models\Evaluation;
 use App\Models\EvaluationResult;
@@ -77,6 +78,8 @@ class CertificateTest extends TestCase
         $user = $this->studentUser();
         $student = Student::factory()->create(['user_id' => $user->id]);
         $enrollment = Enrollment::factory()->create(['student_id' => $student->id, 'status' => 'aprobada']);
+        // Parte 15.4 del plan de mejoras: solo después de validar el pago.
+        DocumentRequest::factory()->certificate()->validated()->create(['enrollment_id' => $enrollment->id]);
 
         $response = $this->actingAs($user)->get(route('student-certificates.download', $enrollment));
 

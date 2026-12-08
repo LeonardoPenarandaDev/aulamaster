@@ -35,6 +35,10 @@ class UpdateInstitutionSettingRequest extends FormRequest
             'late_fee_percentage' => ['sometimes', 'numeric', 'min:0', 'max:100'],
             'payment_reminder_days' => ['sometimes', 'integer', 'min:0', 'max:10'],
             'overdue_alert_days' => ['sometimes', 'integer', 'min:1', 'max:60'],
+            'privacy_policy' => ['nullable', 'string', 'max:100000'],
+            'cookies_policy' => ['nullable', 'string', 'max:100000'],
+            'student_manual' => ['nullable', 'file', 'mimes:pdf', 'max:5120'],
+            'remove_student_manual' => ['sometimes', 'boolean'],
         ];
     }
 }

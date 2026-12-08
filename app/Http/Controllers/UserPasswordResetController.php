@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Actions\Users\SendPortalCredentials;
 use App\Models\AuditLog;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
@@ -68,7 +69,7 @@ class UserPasswordResetController extends Controller
      * Assign a temporary password and force the user to change it on their
      * next login. Sus sesiones abiertas se cierran.
      */
-    public function store(Request $request, User $user): RedirectResponse
+    public function store(Request $request, User $user, SendPortalCredentials $sendCredentials): RedirectResponse
     {
         Gate::authorize('resetPassword', $user);
 
@@ -97,6 +98,14 @@ class UserPasswordResetController extends Controller
                 'ip_address' => $request->ip(),
             ]);
         });
+
+        // Al estudiante se le envía por correo y queda lista para WhatsApp
+        // (parte 15.3 del plan de mejoras).
+        if ($user->hasRole('estudiante')) {
+            return back()
+                ->with('success', "Contraseña restablecida. Usuario: {$user->email} · Contraseña temporal: {$temporaryPassword}.")
+                ->with('credentials', $sendCredentials->handle($user, $temporaryPassword, isReset: true));
+        }
 
         return back()->with('success', "Contraseña restablecida. Usuario: {$user->email} · Contraseña temporal: {$temporaryPassword}. Deberá cambiarla al iniciar sesión.");
     }
