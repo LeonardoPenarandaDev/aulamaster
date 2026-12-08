@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AbsenceCallTaskController;
+use App\Http\Controllers\AcademicTrackingController;
 use App\Http\Controllers\AnnouncementController;
 use App\Http\Controllers\AppearanceController;
 use App\Http\Controllers\AttendanceController;
@@ -10,6 +11,7 @@ use App\Http\Controllers\CalendarController;
 use App\Http\Controllers\ChecklistItemController;
 use App\Http\Controllers\ClassBookingController;
 use App\Http\Controllers\ClassMaterialController;
+use App\Http\Controllers\ClassPlanController;
 use App\Http\Controllers\ClassroomController;
 use App\Http\Controllers\ClassScheduleController;
 use App\Http\Controllers\ClassSessionController;
@@ -52,7 +54,9 @@ use App\Http\Controllers\StudentManualController;
 use App\Http\Controllers\StudentMaterialController;
 use App\Http\Controllers\StudentPhotoController;
 use App\Http\Controllers\StudentScheduleController;
+use App\Http\Controllers\StudentTopicController;
 use App\Http\Controllers\TeacherController;
+use App\Http\Controllers\TeacherDocumentController;
 use App\Http\Controllers\UserPasswordResetController;
 use App\Http\Controllers\WompiPaymentController;
 use Illuminate\Support\Facades\Route;
@@ -221,7 +225,29 @@ Route::middleware(['auth', 'verified', 'role:estudiante'])->group(function () {
     Route::get('mi-material', [StudentMaterialController::class, 'index'])->name('student-materials.index');
     Route::get('mis-certificados/{enrollment}', [EnrollmentController::class, 'certificate'])->name('student-certificates.download');
     Route::get('mis-documentos', [StudentDocumentController::class, 'index'])->name('student-documents.index');
+    Route::get('mis-temas', [StudentTopicController::class, 'index'])->name('student-topics.index');
     Route::post('mis-documentos', [StudentDocumentController::class, 'store'])->name('student-documents.store');
+});
+
+// Seguimiento académico (partes 17.2 y 17.3 del plan de mejoras).
+Route::middleware(['auth', 'verified', 'role:admin|coordinador'])->group(function () {
+    Route::get('seguimiento-academico', [AcademicTrackingController::class, 'index'])->name('academic-tracking.index');
+    Route::get('seguimiento-academico/estudiantes/{student}', [AcademicTrackingController::class, 'show'])->name('academic-tracking.show');
+    Route::patch('seguimiento-academico/estudiantes/{student}', [AcademicTrackingController::class, 'updateStudent'])->name('academic-tracking.students.update');
+    Route::patch('seguimiento-academico/matriculas/{enrollment}', [AcademicTrackingController::class, 'updateEnrollment'])->name('academic-tracking.enrollments.update');
+});
+
+// Documentos internos y planeación de clases (parte 17.4 del plan de mejoras).
+Route::middleware(['auth', 'verified', 'role:admin|coordinador|profesor'])->group(function () {
+    Route::get('documentos-academicos', [TeacherDocumentController::class, 'index'])->name('teacher-documents.index');
+    Route::post('documentos-academicos', [TeacherDocumentController::class, 'store'])->name('teacher-documents.store');
+    Route::get('documentos-academicos/{teacher_document}', [TeacherDocumentController::class, 'download'])->name('teacher-documents.download');
+    Route::delete('documentos-academicos/{teacher_document}', [TeacherDocumentController::class, 'destroy'])->name('teacher-documents.destroy');
+
+    Route::get('planeacion', [ClassPlanController::class, 'index'])->name('class-plans.index');
+    Route::post('planeacion', [ClassPlanController::class, 'store'])->name('class-plans.store');
+    Route::put('planeacion/{class_plan}', [ClassPlanController::class, 'update'])->name('class-plans.update');
+    Route::delete('planeacion/{class_plan}', [ClassPlanController::class, 'destroy'])->name('class-plans.destroy');
 });
 
 // Mensajes del administrador a estudiantes y teachers (parte 16.1 del plan de mejoras).

@@ -39,6 +39,7 @@ const navigation = computed(() => [
             { label: 'Material de clase', icon: 'folder', route: 'student-materials.index', active: ['student-materials.*'], show: has('estudiante') },
             { label: 'Mis contratos', icon: 'document', route: 'student-contracts.index', active: ['student-contracts.*'], show: has('estudiante') },
             { label: 'Mis documentos', icon: 'document', route: 'student-documents.index', active: ['student-documents.*'], show: has('estudiante') },
+            { label: 'Mis temas', icon: 'book', route: 'student-topics.index', active: ['student-topics.*'], show: has('estudiante') },
         ],
     },
     {
@@ -51,6 +52,9 @@ const navigation = computed(() => [
             { label: 'Niveles', icon: 'chart', route: 'levels.index', active: ['levels.*'], show: true },
             { label: 'Temas', icon: 'book', route: 'level-topics.index', active: ['level-topics.*'], show: true },
             { label: 'Aulas', icon: 'building', route: 'classrooms.index', active: ['classrooms.*'], show: true },
+            { label: 'Seguimiento académico', icon: 'chart', route: 'academic-tracking.index', active: ['academic-tracking.*'], show: true },
+            { label: 'Planeación de clases', icon: 'clipboard', route: 'class-plans.index', active: ['class-plans.*'], show: true },
+            { label: 'Documentos académicos', icon: 'folder', route: 'teacher-documents.index', active: ['teacher-documents.*'], show: true },
         ],
     },
     {

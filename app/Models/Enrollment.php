@@ -31,6 +31,8 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
     'referral_discount',
     'final_price',
     'monthly_fee',
+    'next_exam_date',
+    'certificate_delivered_at',
 ])]
 class Enrollment extends Model
 {
@@ -46,6 +48,8 @@ class Enrollment extends Model
             'start_date' => 'date',
             'estimated_end_date' => 'date',
             'actual_end_date' => 'date',
+            'next_exam_date' => 'date',
+            'certificate_delivered_at' => 'datetime',
             'prerequisite_waived' => 'boolean',
         ];
     }

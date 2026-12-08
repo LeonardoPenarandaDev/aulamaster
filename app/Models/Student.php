@@ -30,6 +30,9 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
     'guardian_relationship',
     'guardian_email',
     'guardian_phone',
+    'diagnostic_grade',
+    'diagnostic_date',
+    'academic_notes',
 ])]
 #[Hidden(['photo_path'])]
 class Student extends Model
@@ -66,6 +69,7 @@ class Student extends Model
             'birth_date' => 'date',
             'image_consent' => 'boolean',
             'image_consent_updated_at' => 'datetime',
+            'diagnostic_date' => 'date',
         ];
     }
 

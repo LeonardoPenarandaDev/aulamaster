@@ -25,11 +25,14 @@ const navigation = computed(() => (isStudent.value
         { label: 'Calendario', icon: 'calendar', route: 'calendar.index', active: 'calendar.*' },
         { label: 'Horarios', icon: 'clock', route: 'student-schedule.index', active: 'student-schedule.*' },
         { label: 'Material', icon: 'folder', route: 'student-materials.index', active: 'student-materials.*' },
+        { label: 'Temas', icon: 'book', route: 'student-topics.index', active: 'student-topics.*' },
         { label: 'Documentos', icon: 'document', route: 'student-documents.index', active: ['student-documents.*', 'student-contracts.*'] },
     ]
     : [
         { label: 'Inicio', icon: 'home', route: 'dashboard', active: 'dashboard' },
         { label: 'Calendario', icon: 'calendar', route: 'calendar.index', active: 'calendar.*' },
+        { label: 'Planeación', icon: 'clipboard', route: 'class-plans.index', active: 'class-plans.*' },
+        { label: 'Documentos', icon: 'folder', route: 'teacher-documents.index', active: 'teacher-documents.*' },
         { label: 'Mi perfil', icon: 'user', route: 'profile.edit', active: 'profile.*' },
     ]));
 

@@ -99,9 +99,9 @@ Las fases 8 a 14 salen de la revisión de la plataforma hecha por la institució
 ### Fase 11: seguimiento académico
 
 - [ ] Definir y aplicar el formato de asistencia que ve el teacher. (Parte 17.1)
-- [ ] Historial de temas por estudiante: qué temas ha visto, en qué fechas y cuántas veces, con filtros; el estudiante consulta los vistos y pendientes. (Parte 17.2)
-- [ ] Pestaña académica: estudiantes por nivel, fecha de inicio y próximo examen, con su registro interno. (Parte 17.3)
-- [ ] Teacher: subir documentos internos académicos y pestaña de planeación de clases. (Parte 17.4)
+- [x] Historial de temas por estudiante: qué temas ha visto, en qué fechas y cuántas veces, con filtros; el estudiante consulta los vistos y pendientes. (Parte 17.2)
+- [x] Pestaña académica: estudiantes por nivel, fecha de inicio y próximo examen, con su registro interno. (Parte 17.3)
+- [x] Teacher: subir documentos internos académicos y pestaña de planeación de clases. (Parte 17.4)
 
 ### Fase 12: administración, permisos e informes
 
@@ -562,17 +562,17 @@ Se envía un mensaje automático **desde el número de la institución** cuando 
 - Definir con los teachers cómo ven la toma de asistencia (lista por clase, por nivel o por estudiante) y ajustar la pantalla.
 
 ### 17.2 Historial de temas por estudiante
-- Por cada estudiante: asistencias, temas vistos, fechas y cuántas veces vio cada tema. Usa el tema de cada clase (`class_sessions.level_topic_id`).
-- Filtros por estudiante, nivel, tema y fechas.
-- El estudiante ve en su portal los temas vistos y los que le faltan.
+- En el registro de cada estudiante (Académico → Seguimiento académico): resumen de asistencias, faltas y excusas, la lista de clases y los temas vistos con sus fechas y cuántas veces. Un tema cuenta como visto cuando el estudiante asistió a la clase que tenía ese tema (`class_sessions.level_topic_id`).
+- Filtros por fechas, nivel y tema.
+- El estudiante ve en su portal ("Temas") los temas de su nivel, cuáles ya vio (cuántas veces y la última fecha), cuáles le faltan y su historial.
 
 ### 17.3 Pestaña académica
-- Estudiantes organizados por nivel, fecha de inicio y fecha del próximo examen.
-- **Registro interno de cada estudiante:** exámenes presentados con fecha y nota, nota diagnóstica, datos personales y certificados entregados.
+- "Académico → Seguimiento académico" (admin y coordinador): estudiantes con matrícula en curso, filtro por nivel y búsqueda, ordenados por próximo examen o fecha de inicio. La fecha del próximo examen se edita en la misma tabla.
+- **Registro interno de cada estudiante:** datos personales y del acudiente, nota y fecha diagnóstica, observaciones internas, exámenes presentados con fecha y nota (incluidas recuperaciones) y, por nivel aprobado, si pidió el certificado y si ya se le entregó (se marca a mano).
 
 ### 17.4 Documentos y planeación del teacher
-- El teacher sube documentos académicos internos, visibles solo para el personal.
-- Pestaña de **planeación de clases**, por nivel y fecha.
+- "Documentos académicos": los teachers, el coordinador y el admin suben documentos (PDF, Word, Excel, PowerPoint o imagen, máximo 5 MB), opcionalmente por nivel, y los descargan. Los estudiantes no tienen acceso. Cada quien borra los suyos; admin y coordinador, cualquiera.
+- "Planeación": el teacher registra la planeación de cada clase (fecha, nivel, tema, objetivos, actividades, recursos y observaciones) y la ve por mes. El admin y el coordinador ven las de todos y filtran por teacher, sin editarlas.
 
 ---
 
