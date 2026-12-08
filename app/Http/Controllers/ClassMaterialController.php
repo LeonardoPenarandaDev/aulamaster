@@ -66,7 +66,7 @@ class ClassMaterialController extends Controller
             'created_by_id' => $request->user()->id,
         ]);
 
-        return back()->with('success', 'Material agregado. Lo verán los estudiantes que quedaron presentes en esta clase.');
+        return back()->with('success', __('Material agregado. Lo verán los estudiantes que quedaron presentes en esta clase.'));
     }
 
     /**
@@ -91,6 +91,6 @@ class ClassMaterialController extends Controller
 
         $classMaterial->delete();
 
-        return back()->with('success', 'Material eliminado.');
+        return back()->with('success', __('Material eliminado.'));
     }
 }

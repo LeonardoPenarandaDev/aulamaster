@@ -33,6 +33,7 @@ use App\Http\Controllers\ImpersonationController;
 use App\Http\Controllers\InstitutionSettingController;
 use App\Http\Controllers\LevelController;
 use App\Http\Controllers\LevelTopicController;
+use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\PlatformUsageController;
@@ -75,6 +76,7 @@ Route::get('politicas/{policy}', [PolicyController::class, 'show'])->name('polic
 Route::get('/dashboard', [DashboardController::class, 'index'])->middleware(['auth', 'verified'])->name('dashboard');
 
 Route::middleware('auth')->group(function () {
+    Route::patch('idioma', [LocaleController::class, 'update'])->name('locale.update');
     Route::get('aceptar-politicas', [PrivacyConsentController::class, 'show'])->name('privacy-consent.show');
     Route::post('aceptar-politicas', [PrivacyConsentController::class, 'store'])->name('privacy-consent.store');
     Route::get('manual-del-estudiante', [StudentManualController::class, 'show'])->name('student-manual.show');

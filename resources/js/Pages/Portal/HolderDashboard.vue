@@ -30,28 +30,28 @@ const accountStatus = {
 </script>
 
 <template>
-    <Head title="Inicio" />
+    <Head :title="$t('Inicio')" />
 
     <AppLayout>
         <template #header>
-            <h2>Hola, {{ firstName }}</h2>
+            <h2>{{ $t('Hola, :name', { name: firstName }) }}</h2>
         </template>
 
         <div class="space-y-4">
             <div v-if="pendingStudents.length" class="rounded-2xl border border-amber-100 bg-amber-50 p-4 text-sm text-amber-800">
-                <p class="font-semibold">Un recordatorio amable</p>
+                <p class="font-semibold">{{ $t('Un recordatorio amable') }}</p>
                 <p v-for="student in pendingStudents" :key="student.id" class="mt-1">
-                    {{ student.next_payment.status === 'vencido' ? 'Está pendiente' : 'Próximo a vencer' }}:
-                    {{ student.next_payment.concept }} de {{ student.name }} por {{ money(student.next_payment.amount) }}<template v-if="student.next_payment.due_date">, con fecha límite el {{ student.next_payment.due_date }}</template>.
+                    {{ student.next_payment.status === 'vencido' ? $t('Está pendiente') : $t('Próximo a vencer') }}:
+                    {{ $t(':concept de :student por :amount', { concept: student.next_payment.concept, student: student.name, amount: money(student.next_payment.amount) }) }}<template v-if="student.next_payment.due_date">{{ $t(', con fecha límite el :date', { date: student.next_payment.due_date }) }}</template>.
                 </p>
-                <p class="mt-2 text-amber-700">Si ya pagaste, no tienes que hacer nada. ¡Gracias!</p>
+                <p class="mt-2 text-amber-700">{{ $t('Si ya pagaste, no tienes que hacer nada. ¡Gracias!') }}</p>
             </div>
 
             <PortalEmptyState
                 v-if="students.length === 0"
                 icon="users"
-                title="Todavía no tienes estudiantes asociados"
-                text="Comunícate con la institución para que te den acceso a la información de tus estudiantes."
+                :title="$t('Todavía no tienes estudiantes asociados')"
+                :text="$t('Comunícate con la institución para que te den acceso a la información de tus estudiantes.')"
             />
 
             <Link
@@ -64,30 +64,30 @@ const accountStatus = {
                     <StudentAvatar :name="student.name" :photo-url="student.photo_url" />
                     <div class="min-w-0 flex-1">
                         <p class="font-semibold text-gray-900">{{ student.name }}</p>
-                        <p class="text-sm text-gray-500">{{ student.level ?? 'Sin nivel en curso' }}</p>
+                        <p class="text-sm text-gray-500">{{ student.level ?? $t('Sin nivel en curso') }}</p>
                     </div>
                     <span class="rounded-full px-2.5 py-1 text-xs font-semibold" :class="accountStatus[student.account.status].classes">
-                        {{ accountStatus[student.account.status].label }}
+                        {{ $t(accountStatus[student.account.status].label) }}
                     </span>
                 </div>
                 <div class="mt-4 grid grid-cols-2 gap-4 text-sm">
                     <div>
-                        <p class="text-gray-500">Saldo pendiente</p>
+                        <p class="text-gray-500">{{ $t('Saldo pendiente') }}</p>
                         <p class="font-semibold tabular-nums text-gray-900">{{ money(Math.max(0, student.account.balance)) }}</p>
                     </div>
                     <div v-if="student.progress !== null">
-                        <p class="text-gray-500">Avance del nivel</p>
+                        <p class="text-gray-500">{{ $t('Avance del nivel') }}</p>
                         <div class="mt-1.5 h-2 rounded-full bg-gray-100">
                             <div class="h-2 rounded-full bg-indigo-500" :style="{ width: `${Math.min(100, student.progress)}%` }" />
                         </div>
                         <p class="mt-1 text-xs text-gray-500">{{ student.progress }}%</p>
                     </div>
                 </div>
-                <p class="mt-3 text-sm font-medium text-indigo-600">Ver estado de cuenta e informe académico →</p>
+                <p class="mt-3 text-sm font-medium text-indigo-600">{{ $t('Ver estado de cuenta e informe académico') }} →</p>
             </Link>
 
             <PortalCard v-if="students.length" padded>
-                <p class="text-sm text-gray-500">Esta es una vista de consulta. Para pagos, acuerdos o cambios de horario, comunícate con la institución.</p>
+                <p class="text-sm text-gray-500">{{ $t('Esta es una vista de consulta. Para pagos, acuerdos o cambios de horario, comunícate con la institución.') }}</p>
             </PortalCard>
         </div>
     </AppLayout>

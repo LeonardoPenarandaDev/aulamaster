@@ -76,7 +76,7 @@ class ClassPlanController extends Controller
 
         ClassPlan::create([...$this->validatePlan($request), 'teacher_id' => $teacher->id]);
 
-        return back()->with('success', 'Planeación guardada.');
+        return back()->with('success', __('Planeación guardada.'));
     }
 
     public function update(Request $request, ClassPlan $classPlan): RedirectResponse
@@ -85,7 +85,7 @@ class ClassPlanController extends Controller
 
         $classPlan->update($this->validatePlan($request));
 
-        return back()->with('success', 'Planeación actualizada.');
+        return back()->with('success', __('Planeación actualizada.'));
     }
 
     public function destroy(Request $request, ClassPlan $classPlan): RedirectResponse
@@ -94,7 +94,7 @@ class ClassPlanController extends Controller
 
         $classPlan->delete();
 
-        return back()->with('success', 'Planeación eliminada.');
+        return back()->with('success', __('Planeación eliminada.'));
     }
 
     /**
@@ -134,7 +134,7 @@ class ClassPlanController extends Controller
             $topic = LevelTopic::find($validated['level_topic_id']);
 
             if (! $level || ! $topic->belongsToLevelGroup($level)) {
-                throw ValidationException::withMessages(['level_topic_id' => 'El tema debe ser del nivel elegido.']);
+                throw ValidationException::withMessages(['level_topic_id' => __('El tema debe ser del nivel elegido.')]);
             }
         }
 

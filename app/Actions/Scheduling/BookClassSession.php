@@ -45,7 +45,7 @@ class BookClassSession
 
             if ($capacity !== null && $session->bookings()->count() >= $capacity) {
                 throw ValidationException::withMessages([
-                    'booking' => 'Esta clase ya no tiene cupos disponibles. Escríbele al instituto para buscarte otro horario.',
+                    'booking' => __('Esta clase ya no tiene cupos disponibles. Escríbele al instituto para buscarte otro horario.'),
                 ]);
             }
 
@@ -63,7 +63,7 @@ class BookClassSession
     {
         if ($classSession->startsAt()->isPast()) {
             throw ValidationException::withMessages([
-                'booking' => 'La clase ya empezó: no puedes cancelar tu cupo.',
+                'booking' => __('La clase ya empezó: no puedes cancelar tu cupo.'),
             ]);
         }
 
@@ -76,10 +76,10 @@ class BookClassSession
     private function ensureCanBeBooked(Enrollment $enrollment, ClassSession $session): void
     {
         $message = match (true) {
-            ! in_array((int) $session->level_id, $enrollment->level->sharedClassLevelIds(), true) => 'Solo puedes programarte en clases de tu nivel.',
-            $session->status === 'cancelada' => 'Esta clase fue cancelada.',
-            $session->startsAt()->isPast() => 'Esta clase ya empezó o ya pasó.',
-            $this->overlapsAnotherBooking($enrollment, $session) => 'Ya estás programado en otra clase a esa misma hora.',
+            ! in_array((int) $session->level_id, $enrollment->level->sharedClassLevelIds(), true) => __('Solo puedes programarte en clases de tu nivel.'),
+            $session->status === 'cancelada' => __('Esta clase fue cancelada.'),
+            $session->startsAt()->isPast() => __('Esta clase ya empezó o ya pasó.'),
+            $this->overlapsAnotherBooking($enrollment, $session) => __('Ya estás programado en otra clase a esa misma hora.'),
             default => $this->weeklyHoursMessage($enrollment, $session),
         };
 
@@ -119,7 +119,10 @@ class BookClassSession
 
         $format = fn (float $hours) => rtrim(rtrim(number_format($hours, 1, ',', ''), '0'), ',');
 
-        return "Con esta clase pasarías de tus {$format($allowedHours)} horas de esa semana (ya tienes {$format($bookedHours)} h programadas). Escríbele al instituto si necesitas más horas.";
+        return __('Con esta clase pasarías de tus :allowed horas de esa semana (ya tienes :booked h programadas). Escríbele al instituto si necesitas más horas.', [
+            'allowed' => $format($allowedHours),
+            'booked' => $format($bookedHours),
+        ]);
     }
 
     private function overlapsAnotherBooking(Enrollment $enrollment, ClassSession $session): bool

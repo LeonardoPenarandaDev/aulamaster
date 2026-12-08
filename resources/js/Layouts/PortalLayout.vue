@@ -8,7 +8,7 @@ import NotificationBell from '@/Components/NotificationBell.vue';
 import StudentAvatar from '@/Components/StudentAvatar.vue';
 import ThemeToggle from '@/Components/ThemeToggle.vue';
 import { useTheme } from '@/theme';
-import { Link, usePage } from '@inertiajs/vue3';
+import { Link, router, usePage } from '@inertiajs/vue3';
 import { computed } from 'vue';
 
 /**
@@ -41,6 +41,10 @@ const navigation = computed(() => (isHolder.value ? holderNavigation : isStudent
         { label: 'Documentos', icon: 'folder', route: 'teacher-documents.index', active: 'teacher-documents.*' },
         { label: 'Mi perfil', icon: 'user', route: 'profile.edit', active: 'profile.*' },
     ]));
+
+function switchLocale(locale) {
+    router.patch(route('locale.update'), { locale }, { preserveScroll: true });
+}
 
 function isActive(item) {
     return [].concat(item.active).some((pattern) => route().current(pattern));
@@ -81,7 +85,7 @@ const background = computed(() => {
                         :class="isActive(item) ? 'bg-indigo-50 text-indigo-700' : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900'"
                     >
                         <Icon :name="item.icon" class="h-4 w-4" />
-                        {{ item.label }}
+                        {{ $t(item.label) }}
                     </Link>
                 </nav>
 
@@ -96,8 +100,21 @@ const background = computed(() => {
                         </template>
                         <template #content>
                             <div class="border-b border-gray-100 px-4 py-2 text-xs text-gray-500">{{ page.props.auth.user.name }}</div>
-                            <DropdownLink :href="route('profile.edit')">Mi perfil</DropdownLink>
-                            <DropdownLink :href="route('logout')" method="post" as="button">Cerrar sesión</DropdownLink>
+                            <DropdownLink :href="route('profile.edit')">{{ $t('Mi perfil') }}</DropdownLink>
+                            <div v-if="page.props.locales" class="flex gap-1 border-t border-gray-100 px-3 py-2">
+                                <button
+                                    v-for="(label, code) in page.props.locales"
+                                    :key="code"
+                                    type="button"
+                                    class="flex-1 rounded-lg px-2 py-1 text-xs font-medium"
+                                    :class="page.props.locale === code ? 'bg-indigo-50 text-indigo-700' : 'text-gray-500 hover:bg-gray-100'"
+                                    :aria-pressed="page.props.locale === code"
+                                    @click="switchLocale(code)"
+                                >
+                                    {{ label }}
+                                </button>
+                            </div>
+                            <DropdownLink :href="route('logout')" method="post" as="button">{{ $t('Cerrar sesión') }}</DropdownLink>
                         </template>
                     </Dropdown>
                 </div>
@@ -124,7 +141,7 @@ const background = computed(() => {
                     :class="isActive(item) ? 'text-indigo-600' : 'text-gray-500'"
                 >
                     <Icon :name="item.icon" class="h-6 w-6" />
-                    {{ item.label }}
+                    {{ $t(item.label) }}
                 </Link>
             </div>
         </nav>

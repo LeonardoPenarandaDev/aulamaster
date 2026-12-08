@@ -88,8 +88,8 @@ class ClassSessionController extends Controller
         $classSession->update(['meeting_url' => $request->validated('meeting_url')]);
 
         return back()->with('success', $classSession->meeting_url
-            ? 'Enlace de la clase publicado. Los estudiantes ya pueden verlo.'
-            : 'Enlace de la clase eliminado.');
+            ? __('Enlace de la clase publicado. Los estudiantes ya pueden verlo.')
+            : __('Enlace de la clase eliminado.'));
     }
 
     public function store(StoreClassSessionRequest $request): RedirectResponse

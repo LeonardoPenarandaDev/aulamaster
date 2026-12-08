@@ -1,5 +1,6 @@
 <script setup>
 import Dropdown from '@/Components/Dropdown.vue';
+import { useTranslations } from '@/i18n';
 import { router, usePage } from '@inertiajs/vue3';
 
 defineProps({
@@ -7,6 +8,7 @@ defineProps({
 });
 
 const page = usePage();
+const { t } = useTranslations();
 
 function markAsRead(notification) {
     if (!notification.read_at) {
@@ -20,11 +22,11 @@ function markAllAsRead() {
 
 function timeAgo(dateString) {
     const diffMinutes = Math.round((Date.now() - new Date(dateString).getTime()) / 60000);
-    if (diffMinutes < 1) return 'ahora';
-    if (diffMinutes < 60) return `hace ${diffMinutes} min`;
+    if (diffMinutes < 1) return t('ahora');
+    if (diffMinutes < 60) return t('hace :time', { time: `${diffMinutes} min` });
     const diffHours = Math.round(diffMinutes / 60);
-    if (diffHours < 24) return `hace ${diffHours} h`;
-    return `hace ${Math.round(diffHours / 24)} d`;
+    if (diffHours < 24) return t('hace :time', { time: `${diffHours} h` });
+    return t('hace :time', { time: `${Math.round(diffHours / 24)} d` });
 }
 </script>
 
@@ -55,14 +57,14 @@ function timeAgo(dateString) {
 
         <template #content>
             <div class="flex items-center justify-between border-b border-gray-100 px-4 py-2">
-                <span class="text-sm font-medium text-gray-700">Notificaciones</span>
+                <span class="text-sm font-medium text-gray-700">{{ $t('Notificaciones') }}</span>
                 <button
                     v-if="page.props.notifications.unreadCount > 0"
                     type="button"
                     class="text-xs text-indigo-600 hover:text-indigo-900"
                     @click="markAllAsRead"
                 >
-                    Marcar todas como leídas
+                    {{ $t('Marcar todas como leídas') }}
                 </button>
             </div>
 
@@ -83,7 +85,7 @@ function timeAgo(dateString) {
                 </button>
 
                 <p v-if="page.props.notifications.recent.length === 0" class="px-4 py-6 text-center text-sm text-gray-500">
-                    No tienes notificaciones.
+                    {{ $t('No tienes notificaciones.') }}
                 </p>
             </div>
         </template>

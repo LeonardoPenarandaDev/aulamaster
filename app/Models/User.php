@@ -4,6 +4,7 @@ namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Database\Factories\UserFactory;
+use Illuminate\Contracts\Translation\HasLocalePreference;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -15,7 +16,7 @@ use Spatie\Permission\Traits\HasRoles;
 
 #[Fillable(['name', 'email', 'password', 'is_active'])]
 #[Hidden(['password', 'remember_token'])]
-class User extends Authenticatable
+class User extends Authenticatable implements HasLocalePreference
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory, HasRoles, Notifiable;
@@ -49,6 +50,32 @@ class User extends Authenticatable
     public function heldStudents(): BelongsToMany
     {
         return $this->belongsToMany(Student::class, 'student_account_holders')->withTimestamps();
+    }
+
+    /**
+     * Idiomas del portal (parte 20 del plan de mejoras).
+     *
+     * @var array<string, string>
+     */
+    public const PORTAL_LOCALES = [
+        'en' => 'English',
+        'es' => 'Español',
+    ];
+
+    /**
+     * Los estudiantes, teachers y titulares usan el portal, que está en
+     * inglés salvo que elijan español. El personal administrativo trabaja
+     * siempre en español.
+     */
+    public function usesPortal(): bool
+    {
+        return $this->hasAnyRole(['estudiante', 'profesor', 'titular'])
+            && ! $this->hasAnyRole(['admin', 'coordinador', 'cajero', 'secretaria']);
+    }
+
+    public function preferredLocale(): string
+    {
+        return $this->usesPortal() ? ($this->locale ?? 'en') : 'es';
     }
 
     protected function casts(): array

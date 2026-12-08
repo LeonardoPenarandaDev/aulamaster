@@ -4,6 +4,7 @@ import AppLayout from '@/Layouts/AppLayout.vue';
 import PrimaryButton from '@/Components/PrimaryButton.vue';
 import StudentAvatar from '@/Components/StudentAvatar.vue';
 import TextInput from '@/Components/TextInput.vue';
+import { useTranslations } from '@/i18n';
 import { Head, Link, useForm, usePage } from '@inertiajs/vue3';
 import { computed, ref } from 'vue';
 
@@ -14,6 +15,7 @@ const props = defineProps({
 });
 
 const page = usePage();
+const { t } = useTranslations();
 
 // Todos inician como ausentes: el profesor marca presentes a quienes
 // asistieron ingresando su código al final de la clase.
@@ -45,17 +47,17 @@ function markPresentByCode() {
     const entry = props.roster.find((e) => String(e.student.code).toLowerCase() === typed);
 
     if (!entry) {
-        codeFeedback.value = { type: 'error', message: `No hay ningún estudiante con el código "${code.value.trim()}" en este nivel.` };
+        codeFeedback.value = { type: 'error', message: t('No hay ningún estudiante con el código ":code" en este nivel.', { code: code.value.trim() }) };
     } else if (isLocked(entry)) {
-        codeFeedback.value = { type: 'error', message: `${entry.student.name} tiene pagos vencidos: no se le puede tomar asistencia.` };
+        codeFeedback.value = { type: 'error', message: t(':name tiene pagos vencidos: no se le puede tomar asistencia.', { name: entry.student.name }) };
     } else if (entry.enrollment_id in props.existing) {
-        codeFeedback.value = { type: 'error', message: `${entry.student.name} ya tiene la asistencia registrada.` };
+        codeFeedback.value = { type: 'error', message: t(':name ya tiene la asistencia registrada.', { name: entry.student.name }) };
     } else if (statusFor(entry.enrollment_id) === 'presente') {
-        codeFeedback.value = { type: 'info', message: `${entry.student.name} ya estaba marcado como presente.` };
+        codeFeedback.value = { type: 'info', message: t(':name ya estaba marcado como presente.', { name: entry.student.name }) };
     } else {
         setStatus(entry.enrollment_id, 'presente');
         lastMarkedId.value = entry.enrollment_id;
-        codeFeedback.value = { type: 'success', message: `${entry.student.name} marcado como presente.` };
+        codeFeedback.value = { type: 'success', message: t(':name marcado como presente.', { name: entry.student.name }) };
     }
 
     code.value = '';
@@ -80,18 +82,20 @@ const statusOptions = [
     { value: 'excusado', label: 'Excusado', active: 'bg-yellow-500 text-white' },
 ];
 
+const statusNames = { presente: 'Presente', ausente: 'Ausente', excusado: 'Excusado' };
+
 function submit() {
     form.post(route('attendance.store', props.classSession.id));
 }
 </script>
 
 <template>
-    <Head title="Tomar asistencia" />
+    <Head :title="$t('Tomar asistencia')" />
 
     <AppLayout>
         <template #header>
             <h2 class="text-xl font-semibold leading-tight text-gray-800">
-                Tomar asistencia
+                {{ $t('Tomar asistencia') }}
             </h2>
         </template>
 
@@ -107,36 +111,36 @@ function submit() {
                 <div class="mb-6 rounded-2xl border border-gray-200/80 bg-white p-6">
                     <p class="text-sm text-gray-600">
                         {{ classSession.level?.course?.name }} {{ classSession.level?.name }}
-                        — {{ classSession.date }}, {{ classSession.start_time?.slice(0, 5) }} a {{ classSession.end_time?.slice(0, 5) }}
+                        — {{ classSession.date }}, {{ $t(':start a :end', { start: classSession.start_time?.slice(0, 5), end: classSession.end_time?.slice(0, 5) }) }}
                     </p>
                     <p v-if="classSession.topic" class="text-sm font-medium text-gray-900">
-                        Tema: {{ classSession.topic.name }}
+                        {{ $t('Tema:') }} {{ classSession.topic.name }}
                         <SkillBadges :skills="classSession.topic_skills ?? []" class="ml-1" />
                     </p>
                     <div v-if="classSession.topic?.teacher_notes" class="mt-3 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
-                        <p class="text-xs font-semibold uppercase tracking-wide">Instrucciones para el docente</p>
+                        <p class="text-xs font-semibold uppercase tracking-wide">{{ $t('Instrucciones para el docente') }}</p>
                         <p class="mt-1 whitespace-pre-line">{{ classSession.topic.teacher_notes }}</p>
                     </div>
                     <p class="text-sm text-gray-600">
-                        Profesor: {{ classSession.teacher?.name }} · Aula: {{ classSession.classroom?.name }}
+                        {{ $t('Profesor:') }} {{ classSession.teacher?.name }} · {{ $t('Aula:') }} {{ classSession.classroom?.name }}
                     </p>
                 </div>
 
                 <div v-if="form.records.length > 0" class="mb-6 rounded-2xl border border-gray-200/80 bg-white p-6">
                     <form @submit.prevent="markPresentByCode">
                         <label for="student_code" class="block text-sm font-medium text-gray-700">
-                            Código del estudiante que asistió
+                            {{ $t('Código del estudiante que asistió') }}
                         </label>
                         <div class="mt-1 flex gap-2">
                             <TextInput
                                 id="student_code"
                                 v-model="code"
                                 class="block w-full"
-                                placeholder="Escribe o escanea el código y presiona Enter"
+                                :placeholder="$t('Escribe o escanea el código y presiona Enter')"
                                 autocomplete="off"
                                 autofocus
                             />
-                            <PrimaryButton type="submit">Marcar</PrimaryButton>
+                            <PrimaryButton type="submit">{{ $t('Marcar') }}</PrimaryButton>
                         </div>
                     </form>
                     <p
@@ -151,8 +155,8 @@ function submit() {
                         {{ codeFeedback.message }}
                     </p>
                     <p class="mt-3 text-sm text-gray-600">
-                        Presentes: <span class="font-semibold text-gray-900">{{ presentCount }}</span> de {{ form.records.length }}.
-                        Quienes no marques quedarán como ausentes; puedes ajustar cualquier estado en la lista.
+                        {{ $t('Presentes:') }} <span class="font-semibold text-gray-900">{{ presentCount }}</span> {{ $t('de :total.', { total: form.records.length }) }}
+                        {{ $t('Quienes no marques quedarán como ausentes; puedes ajustar cualquier estado en la lista.') }}
                     </p>
                 </div>
 
@@ -169,18 +173,18 @@ function submit() {
                             <div class="min-w-0">
                             <p class="font-medium text-gray-900">
                                 {{ entry.student.name }}
-                                <span v-if="entry.is_blocked && isAdmin" class="ml-2 rounded-full bg-red-100 px-2 py-0.5 text-xs font-medium text-red-700">En mora</span>
-                                <span v-if="entry.is_booked" class="ml-2 rounded-full bg-indigo-100 px-2 py-0.5 text-xs font-medium text-indigo-700">Programado</span>
+                                <span v-if="entry.is_blocked && isAdmin" class="ml-2 rounded-full bg-red-100 px-2 py-0.5 text-xs font-medium text-red-700">{{ $t('En mora') }}</span>
+                                <span v-if="entry.is_booked" class="ml-2 rounded-full bg-indigo-100 px-2 py-0.5 text-xs font-medium text-indigo-700">{{ $t('Programado') }}</span>
                             </p>
-                            <p class="text-xs text-gray-500">Código {{ entry.student.code }}</p>
+                            <p class="text-xs text-gray-500">{{ $t('Código :code', { code: entry.student.code }) }}</p>
                             </div>
                         </div>
 
                         <span v-if="entry.enrollment_id in existing" class="text-sm text-gray-500">
-                            Ya registrada: {{ existing[entry.enrollment_id] }}
+                            {{ $t('Ya registrada:') }} {{ statusNames[existing[entry.enrollment_id]] ? $t(statusNames[existing[entry.enrollment_id]]) : existing[entry.enrollment_id] }}
                         </span>
                         <span v-else-if="isLocked(entry)" class="rounded-xl bg-red-50 px-3 py-2 text-sm font-medium text-red-700">
-                            Pagos vencidos: no se registra asistencia
+                            {{ $t('Pagos vencidos: no se registra asistencia') }}
                         </span>
                         <div v-else class="grid grid-cols-3 gap-2 sm:w-80">
                             <button
@@ -191,12 +195,12 @@ function submit() {
                                 :class="statusFor(entry.enrollment_id) === option.value ? option.active : 'bg-gray-100 text-gray-700 hover:bg-gray-200'"
                                 @click="setStatus(entry.enrollment_id, option.value)"
                             >
-                                {{ option.label }}
+                                {{ $t(option.label) }}
                             </button>
                         </div>
                     </li>
                     <li v-if="roster.length === 0" class="p-6 text-center text-sm text-gray-500">
-                        No hay estudiantes matriculados activamente en este nivel.
+                        {{ $t('No hay estudiantes matriculados activamente en este nivel.') }}
                     </li>
                 </ul>
 
@@ -206,20 +210,20 @@ function submit() {
 
                 <div class="mt-6 flex items-center gap-4">
                     <PrimaryButton :disabled="form.processing || form.records.length === 0" @click="submit">
-                        Guardar asistencia
+                        {{ $t('Guardar asistencia') }}
                     </PrimaryButton>
                     <Link :href="route('class-materials.index', classSession.id)" class="text-sm font-medium text-indigo-600 hover:text-indigo-800">
-                        Material de la clase
+                        {{ $t('Material de la clase') }}
                     </Link>
                     <Link v-if="isTeacher" :href="route('dashboard')" class="text-sm text-gray-600 hover:text-gray-900">
-                        Volver al panel
+                        {{ $t('Volver al panel') }}
                     </Link>
                     <Link v-else :href="route('class-sessions.index')" class="text-sm text-gray-600 hover:text-gray-900">
-                        Volver al calendario
+                        {{ $t('Volver al calendario') }}
                     </Link>
                 </div>
                 <p class="mt-2 text-xs text-gray-500">
-                    Una vez guardada, la asistencia no se puede editar directamente. Cualquier ajuste requiere una corrección auditada desde "Asistencias".
+                    {{ $t('Una vez guardada, la asistencia no se puede editar directamente. Cualquier ajuste requiere una corrección auditada desde "Asistencias".') }}
                 </p>
             </div>
         </div>

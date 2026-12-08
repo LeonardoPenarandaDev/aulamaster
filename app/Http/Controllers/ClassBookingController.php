@@ -18,14 +18,14 @@ class ClassBookingController extends Controller
     {
         $bookClassSession->handle($this->activeEnrollment($request), $classSession);
 
-        return back()->with('success', 'Quedaste programado en la clase.');
+        return back()->with('success', __('Quedaste programado en la clase.'));
     }
 
     public function destroy(Request $request, ClassSession $classSession, BookClassSession $bookClassSession): RedirectResponse
     {
         $bookClassSession->cancel($this->activeEnrollment($request), $classSession);
 
-        return back()->with('success', 'Cancelaste tu cupo en la clase.');
+        return back()->with('success', __('Cancelaste tu cupo en la clase.'));
     }
 
     private function activeEnrollment(Request $request): Enrollment

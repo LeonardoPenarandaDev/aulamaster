@@ -1,6 +1,7 @@
 <script setup>
 import SkillBadges from '@/Components/SkillBadges.vue';
 import AppLayout from '@/Layouts/AppLayout.vue';
+import { useTranslations } from '@/i18n';
 import { Head, router, usePage } from '@inertiajs/vue3';
 import { computed, ref } from 'vue';
 
@@ -13,6 +14,7 @@ const props = defineProps({
 });
 
 const page = usePage();
+const { t, intl } = useTranslations();
 const processingId = ref(null);
 
 /**
@@ -37,7 +39,7 @@ function book(session) {
 }
 
 function cancelBooking(session) {
-    if (!confirm('¿Cancelar tu cupo en esta clase?')) {
+    if (!confirm(t('¿Cancelar tu cupo en esta clase?'))) {
         return;
     }
 
@@ -53,7 +55,7 @@ function seatsLabel(session) {
         return null;
     }
 
-    return session.available_seats === 1 ? 'Queda 1 cupo' : `${session.available_seats} de ${session.capacity} cupos libres`;
+    return session.available_seats === 1 ? t('Queda 1 cupo') : t(':available de :capacity cupos libres', { available: session.available_seats, capacity: session.capacity });
 }
 
 const attendanceLabels = { presente: 'Asististe', ausente: 'Ausente', excusado: 'Excusado' };
@@ -108,11 +110,11 @@ function parse(date) {
 }
 
 function weekdayName(date) {
-    return new Intl.DateTimeFormat('es-CO', { weekday: 'long' }).format(parse(date));
+    return new Intl.DateTimeFormat(intl(), { weekday: 'long' }).format(parse(date));
 }
 
 function dayNumber(date) {
-    return new Intl.DateTimeFormat('es-CO', { day: 'numeric', month: 'short' }).format(parse(date));
+    return new Intl.DateTimeFormat(intl(), { day: 'numeric', month: 'short' }).format(parse(date));
 }
 
 /**
@@ -121,9 +123,9 @@ function dayNumber(date) {
 function weekLabel(week) {
     const end = parse(week.start);
     end.setDate(end.getDate() + (parse(week.lastDate).getDay() === 0 ? 6 : 5));
-    const format = new Intl.DateTimeFormat('es-CO', { day: 'numeric', month: 'long' });
+    const format = new Intl.DateTimeFormat(intl(), { day: 'numeric', month: 'long' });
 
-    return `Semana del ${format.format(parse(week.start))} al ${format.format(end)}`;
+    return t('Semana del :start al :end', { start: format.format(parse(week.start)), end: format.format(end) });
 }
 
 function time12(time) {
@@ -134,24 +136,24 @@ function time12(time) {
 }
 
 function hours(value) {
-    return Number(value).toLocaleString('es-CO', { maximumFractionDigits: 1 });
+    return Number(value).toLocaleString(intl(), { maximumFractionDigits: 1 });
 }
 </script>
 
 <template>
-    <Head title="Horarios disponibles" />
+    <Head :title="$t('Horarios disponibles')" />
 
     <AppLayout>
         <template #header>
             <h2 class="text-xl font-semibold leading-tight text-gray-800">
-                Horarios disponibles
+                {{ $t('Horarios disponibles') }}
             </h2>
         </template>
 
         <div>
             <div class="space-y-6">
                 <div v-if="!enrollment" class="rounded-2xl border border-gray-200/80 bg-white p-4 text-sm text-gray-600">
-                    Todavía no tienes una matrícula activa.
+                    {{ $t('Todavía no tienes una matrícula activa.') }}
                 </div>
 
                 <template v-else>
@@ -170,41 +172,41 @@ function hours(value) {
 
                     <div class="grid grid-cols-1 gap-4 text-sm sm:grid-cols-3">
                         <div class="rounded-2xl border border-gray-200/80 bg-white p-4">
-                            <p class="text-gray-500">Vistas esta semana</p>
+                            <p class="text-gray-500">{{ $t('Vistas esta semana') }}</p>
                             <p class="text-xl font-bold tabular-nums text-gray-900">
                                 {{ hours(current_week?.attended_hours ?? 0) }} / {{ hours(enrollment.weekly_hours) }} h
                             </p>
                         </div>
                         <div class="rounded-2xl border border-gray-200/80 bg-white p-4">
-                            <p class="text-gray-500">Por recuperar (semanas anteriores)</p>
+                            <p class="text-gray-500">{{ $t('Por recuperar (semanas anteriores)') }}</p>
                             <p class="text-xl font-bold tabular-nums" :class="catch_up.backlog_hours > 0 ? 'text-amber-700' : 'text-gray-900'">
                                 {{ hours(catch_up.backlog_hours) }} h
                             </p>
                         </div>
                         <div class="rounded-2xl border border-indigo-100 bg-indigo-50 p-4">
-                            <p class="text-indigo-700">Te faltan esta semana para estar al día</p>
+                            <p class="text-indigo-700">{{ $t('Te faltan esta semana para estar al día') }}</p>
                             <p class="text-xl font-bold tabular-nums text-indigo-900">{{ hours(catch_up.needed_this_week) }} h</p>
                         </div>
                     </div>
 
                     <div v-if="sessions.length === 0" class="rounded-2xl border border-gray-200/80 bg-white p-4 text-sm text-gray-600">
-                        No hay clases programadas para tu nivel en estas dos semanas.
+                        {{ $t('No hay clases programadas para tu nivel en estas dos semanas.') }}
                     </div>
 
                     <section v-for="week in weeks" :key="week.start" class="overflow-hidden rounded-2xl border border-gray-200/80 bg-white">
                         <header class="border-b border-gray-100 bg-indigo-600 px-5 py-4 text-white">
                             <p class="text-xs font-medium uppercase tracking-wider text-indigo-100">
-                                {{ week.start === currentWeekStart ? 'Esta semana' : 'Próxima semana' }}
+                                {{ week.start === currentWeekStart ? $t('Esta semana') : $t('Próxima semana') }}
                             </p>
                             <h3 class="mt-0.5 text-base font-bold uppercase">
-                                🕐 Horarios {{ enrollment.course }} {{ enrollment.level }}
+                                🕐 {{ $t('Horarios') }} {{ enrollment.course }} {{ enrollment.level }}
                             </h3>
                             <p class="text-sm font-medium">{{ weekLabel(week) }} 📚</p>
                         </header>
 
                         <div v-for="shift in week.shifts" :key="shift.key" class="px-5 py-4">
                             <h4 class="text-sm font-semibold uppercase tracking-wide text-gray-700">
-                                {{ shift.label }} {{ shift.icon }}
+                                {{ $t(shift.label) }} {{ shift.icon }}
                             </h4>
 
                             <ul class="mt-3 space-y-2.5">
@@ -222,7 +224,7 @@ function hours(value) {
                                         >
                                             <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
                                                 <span class="tabular-nums text-gray-900" :class="{ 'line-through': session.status === 'cancelada' }">
-                                                    {{ time12(session.start_time) }} a {{ time12(session.end_time) }}
+                                                    {{ $t(':start a :end', { start: time12(session.start_time), end: time12(session.end_time) }) }}
                                                 </span>
                                                 <span
                                                     v-if="session.notes"
@@ -231,20 +233,20 @@ function hours(value) {
                                                     {{ session.notes }} 📝
                                                 </span>
                                                 <span v-if="session.status === 'cancelada'" class="rounded bg-gray-100 px-1.5 py-0.5 text-xs font-medium text-gray-700">
-                                                    Cancelada
+                                                    {{ $t('Cancelada') }}
                                                 </span>
                                                 <span
                                                     v-if="session.attendance_status"
                                                     class="rounded-full px-2 py-0.5 text-xs font-medium"
                                                     :class="attendanceClasses[session.attendance_status]"
                                                 >
-                                                    {{ attendanceLabels[session.attendance_status] }}
+                                                    {{ $t(attendanceLabels[session.attendance_status]) }}
                                                 </span>
                                                 <span
                                                     v-if="session.is_booked && !session.attendance_status"
                                                     class="rounded-full bg-indigo-100 px-2 py-0.5 text-xs font-medium text-indigo-800"
                                                 >
-                                                    Programado ✅
+                                                    {{ $t('Programado') }} ✅
                                                 </span>
                                             </div>
                                             <p v-if="session.topic" class="text-sm text-gray-700">
@@ -254,13 +256,13 @@ function hours(value) {
                                                     v-if="session.topic_seen"
                                                     class="ml-1 rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-medium text-emerald-700"
                                                 >
-                                                    Ya viste este tema
+                                                    {{ $t('Ya viste este tema') }}
                                                 </span>
                                             </p>
                                             <p class="text-xs text-gray-500">
                                                 {{ hours(session.hours) }} h ·
                                                 <template v-if="session.modality === 'virtual'">
-                                                    <span class="font-medium text-violet-700">Virtual 💻</span>
+                                                    <span class="font-medium text-violet-700">{{ $t('Virtual') }} 💻</span>
                                                     <a
                                                         v-if="session.meeting_url && session.status !== 'cancelada'"
                                                         :href="session.meeting_url"
@@ -268,9 +270,9 @@ function hours(value) {
                                                         rel="noopener noreferrer"
                                                         class="ml-2 inline-block rounded-md bg-indigo-600 px-2 py-0.5 text-xs font-medium text-white hover:bg-indigo-700"
                                                     >
-                                                        Unirse a la clase
+                                                        {{ $t('Unirse a la clase') }}
                                                     </a>
-                                                    <span v-else-if="session.status !== 'cancelada'"> · el enlace se publica el día de la clase</span>
+                                                    <span v-else-if="session.status !== 'cancelada'"> · {{ $t('el enlace se publica el día de la clase') }}</span>
                                                 </template>
                                                 <template v-else>{{ session.classroom }}</template>
                                                 <template v-if="seatsLabel(session) && session.status !== 'cancelada'"> · {{ seatsLabel(session) }}</template>
@@ -283,7 +285,7 @@ function hours(value) {
                                                     :disabled="processingId === session.id"
                                                     @click="cancelBooking(session)"
                                                 >
-                                                    Cancelar mi cupo
+                                                    {{ $t('Cancelar mi cupo') }}
                                                 </button>
                                                 <button
                                                     v-else-if="!session.is_booked && session.can_book"
@@ -292,22 +294,22 @@ function hours(value) {
                                                     :disabled="processingId === session.id"
                                                     @click="book(session)"
                                                 >
-                                                    Programarme
+                                                    {{ $t('Programarme') }}
                                                 </button>
                                                 <p
                                                     v-else-if="!session.is_booked && session.can_cancel_booking && session.available_seats === 0"
                                                     class="text-xs font-medium text-rose-700"
                                                 >
-                                                    Cupo lleno.
+                                                    {{ $t('Cupo lleno.') }}
                                                     <a
                                                         v-if="whatsappUrl"
                                                         :href="whatsappUrl"
                                                         target="_blank"
                                                         rel="noopener noreferrer"
                                                         class="underline hover:text-rose-900"
-                                                    >Escríbele al instituto</a>
-                                                    <template v-else>Escríbele al instituto</template>
-                                                    para buscarte otro horario.
+                                                    >{{ $t('Escríbele al instituto') }}</a>
+                                                    <template v-else>{{ $t('Escríbele al instituto') }}</template>
+                                                    {{ $t('para buscarte otro horario.') }}
                                                 </p>
                                             </div>
                                         </div>
@@ -317,9 +319,9 @@ function hours(value) {
                         </div>
 
                         <footer class="border-t border-gray-100 bg-gray-50 px-5 py-3 text-sm text-gray-600">
-                            Recuerda programar tus clases acorde a tu intensidad horaria
-                            (<span class="font-medium text-gray-900">{{ hours(enrollment.weekly_hours) }} h semanales</span>) 📝.
-                            Prográmate en cualquier horario de tu nivel mientras haya cupos en el aula; al final de la clase dale tu código al profesor.
+                            {{ $t('Recuerda programar tus clases acorde a tu intensidad horaria') }}
+                            (<span class="font-medium text-gray-900">{{ $t(':hours h semanales', { hours: hours(enrollment.weekly_hours) }) }}</span>) 📝.
+                            {{ $t('Prográmate en cualquier horario de tu nivel mientras haya cupos en el aula; al final de la clase dale tu código al profesor.') }}
                         </footer>
                     </section>
                 </template>

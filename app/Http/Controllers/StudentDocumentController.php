@@ -75,7 +75,7 @@ class StudentDocumentController extends Controller
         $enrollment = Enrollment::findOrFail($validated['enrollment_id']);
 
         if ($validated['type'] === 'certificado' && $enrollment->status !== 'aprobada') {
-            throw ValidationException::withMessages(['enrollment_id' => 'El certificado solo se puede pedir para un nivel aprobado.']);
+            throw ValidationException::withMessages(['enrollment_id' => __('El certificado solo se puede pedir para un nivel aprobado.')]);
         }
 
         $alreadyRequested = $student->documentRequests()
@@ -85,7 +85,7 @@ class StudentDocumentController extends Controller
             ->exists();
 
         if ($alreadyRequested) {
-            throw ValidationException::withMessages(['type' => 'Ya tienes una solicitud igual pendiente de validar.']);
+            throw ValidationException::withMessages(['type' => __('Ya tienes una solicitud igual pendiente de validar.')]);
         }
 
         $documentRequest = $student->documentRequests()->create([
@@ -97,7 +97,7 @@ class StudentDocumentController extends Controller
 
         $notifyStaff->handle(['admin', 'cajero'], new DocumentRequestedNotification($documentRequest));
 
-        return back()->with('success', 'Recibimos tu solicitud. Te avisaremos cuando validemos el pago y el documento esté listo.');
+        return back()->with('success', __('Recibimos tu solicitud. Te avisaremos cuando validemos el pago y el documento esté listo.'));
     }
 
     public function download(DocumentRequest $documentRequest, RenderStudentDocument $renderDocument): HttpResponse

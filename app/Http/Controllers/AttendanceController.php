@@ -157,6 +157,6 @@ class AttendanceController extends Controller
             $created++;
         }
 
-        return to_route('attendance.create', $classSession)->with('success', "Asistencia registrada para {$created} estudiantes.");
+        return to_route('attendance.create', $classSession)->with('success', __('Asistencia registrada para :count estudiantes.', ['count' => $created]));
     }
 }

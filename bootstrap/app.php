@@ -5,6 +5,7 @@ use App\Http\Middleware\EnsurePrivacyPolicyAccepted;
 use App\Http\Middleware\EnsureStudentIsUpToDate;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\ImpersonateStudentInTab;
+use App\Http\Middleware\SetUserLocale;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -22,6 +23,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->web(append: [
             // Antes de Inertia: así comparte el usuario de la pestaña (estudiante).
             ImpersonateStudentInTab::class,
+            SetUserLocale::class,
             HandleInertiaRequests::class,
             AddLinkHeadersForPreloadedAssets::class,
             EnsurePasswordIsChanged::class,

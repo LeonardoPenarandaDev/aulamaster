@@ -73,7 +73,7 @@ class TeacherDocumentController extends Controller
             'mime_type' => $file->getMimeType() ?? 'application/octet-stream',
         ]);
 
-        return back()->with('success', 'Documento subido.');
+        return back()->with('success', __('Documento subido.'));
     }
 
     public function download(TeacherDocument $teacherDocument): StreamedResponse
@@ -90,7 +90,7 @@ class TeacherDocumentController extends Controller
         Storage::disk('local')->delete($teacherDocument->file_path);
         $teacherDocument->delete();
 
-        return back()->with('success', 'Documento eliminado.');
+        return back()->with('success', __('Documento eliminado.'));
     }
 
     private function canDelete(Request $request, TeacherDocument $document): bool

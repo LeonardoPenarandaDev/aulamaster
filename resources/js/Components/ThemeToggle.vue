@@ -26,8 +26,8 @@ const current = computed(() => options[theme.value] ?? options.system);
         type="button"
         class="rounded-full p-2 transition"
         :class="buttonClass"
-        :title="`${current.label} (clic para cambiar)`"
-        :aria-label="current.label"
+        :title="$t(':theme (clic para cambiar)', { theme: $t(current.label) })"
+        :aria-label="$t(current.label)"
         @click="setTheme(current.next)"
     >
         <Icon :name="current.icon" class="h-5 w-5" />

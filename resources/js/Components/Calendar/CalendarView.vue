@@ -1,4 +1,5 @@
 <script setup>
+import { useTranslations } from '@/i18n';
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 
 /**
@@ -16,6 +17,7 @@ const props = defineProps({
 });
 
 const emit = defineEmits(['range', 'select']);
+const { intl } = useTranslations();
 
 const HOUR_HEIGHT = 56;
 const VIEWS = [
@@ -85,7 +87,7 @@ watch(visibleRange, (range) => {
 }, { immediate: true });
 
 const title = computed(() => {
-    const formatter = (options) => new Intl.DateTimeFormat('es-CO', options);
+    const formatter = (options) => new Intl.DateTimeFormat(intl(), options);
 
     if (view.value === 'day') {
         return formatter({ weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(parseDate(cursor.value));
@@ -226,7 +228,7 @@ const agendaDays = computed(() => Array.from({ length: 14 }, (_, index) => addDa
     .filter((date) => (sessionsByDate.value[date] ?? []).length));
 
 function dayHeader(date, options = { weekday: 'short', day: 'numeric' }) {
-    return new Intl.DateTimeFormat('es-CO', options).format(parseDate(date));
+    return new Intl.DateTimeFormat(intl(), options).format(parseDate(date));
 }
 
 const statusBadges = {
@@ -246,9 +248,9 @@ function eventClasses(session) {
         <!-- Barra de navegación -->
         <div class="flex flex-wrap items-center justify-between gap-3 border-b border-gray-100 p-3 sm:p-4">
             <div class="flex items-center gap-2">
-                <button type="button" class="rounded-md border border-gray-300 px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50" @click="goToday">Hoy</button>
-                <button type="button" class="rounded-md px-2 py-1.5 text-gray-600 hover:bg-gray-100" aria-label="Anterior" @click="move(-1)">◀</button>
-                <button type="button" class="rounded-md px-2 py-1.5 text-gray-600 hover:bg-gray-100" aria-label="Siguiente" @click="move(1)">▶</button>
+                <button type="button" class="rounded-md border border-gray-300 px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50" @click="goToday">{{ $t('Hoy') }}</button>
+                <button type="button" class="rounded-md px-2 py-1.5 text-gray-600 hover:bg-gray-100" :aria-label="$t('Anterior')" @click="move(-1)">◀</button>
+                <button type="button" class="rounded-md px-2 py-1.5 text-gray-600 hover:bg-gray-100" :aria-label="$t('Siguiente')" @click="move(1)">▶</button>
                 <h3 class="ml-1 text-base font-semibold capitalize text-gray-900 sm:text-lg">{{ title }}</h3>
             </div>
             <div class="flex rounded-lg border border-gray-200 p-0.5 text-sm">
@@ -260,7 +262,7 @@ function eventClasses(session) {
                     :class="view === option.value ? 'bg-indigo-600 text-white' : 'text-gray-600 hover:bg-gray-50'"
                     @click="view = option.value"
                 >
-                    {{ option.label }}
+                    {{ $t(option.label) }}
                 </button>
             </div>
         </div>
@@ -303,11 +305,11 @@ function eventClasses(session) {
                         >
                             <span class="block font-semibold">{{ item.session.start }} {{ item.session.title }}</span>
                             <span class="block truncate text-gray-600">
-                                {{ item.session.modality === 'virtual' ? 'Virtual' : item.session.classroom }}
+                                {{ item.session.modality === 'virtual' ? $t('Virtual') : item.session.classroom }}
                                 <template v-if="item.session.teacher"> · {{ item.session.teacher }}</template>
                             </span>
                             <span v-if="statusBadges[item.session.student_status]" class="mt-0.5 inline-block rounded px-1 text-[10px] font-medium" :class="statusBadges[item.session.student_status].class">
-                                {{ statusBadges[item.session.student_status].label }}
+                                {{ $t(statusBadges[item.session.student_status].label) }}
                             </span>
                         </button>
 
@@ -344,7 +346,7 @@ function eventClasses(session) {
                     {{ session.start }} {{ session.title }}
                 </button>
                 <button v-if="(sessionsByDate[date] ?? []).length > 3" type="button" class="text-[11px] font-medium text-indigo-600" @click="openDay(date)">
-                    +{{ sessionsByDate[date].length - 3 }} más
+                    {{ $t('+:count más', { count: sessionsByDate[date].length - 3 }) }}
                 </button>
             </div>
         </div>
@@ -369,17 +371,17 @@ function eventClasses(session) {
                         <span class="min-w-0 flex-1">
                             <span class="block text-sm font-medium text-gray-900">{{ session.title }}</span>
                             <span class="block text-xs text-gray-500">
-                                {{ session.start }}–{{ session.end }} · {{ session.modality === 'virtual' ? 'Virtual' : session.classroom }}
+                                {{ session.start }}–{{ session.end }} · {{ session.modality === 'virtual' ? $t('Virtual') : session.classroom }}
                                 <template v-if="session.teacher"> · {{ session.teacher }}</template>
                             </span>
                         </span>
                         <span v-if="statusBadges[session.student_status]" class="rounded-full px-2 py-0.5 text-xs font-medium" :class="statusBadges[session.student_status].class">
-                            {{ statusBadges[session.student_status].label }}
+                            {{ $t(statusBadges[session.student_status].label) }}
                         </span>
                     </button>
                 </div>
             </div>
-            <p v-if="agendaDays.length === 0" class="p-6 text-center text-sm text-gray-500">No hay clases en estas dos semanas.</p>
+            <p v-if="agendaDays.length === 0" class="p-6 text-center text-sm text-gray-500">{{ $t('No hay clases en estas dos semanas.') }}</p>
         </div>
     </div>
 </template>

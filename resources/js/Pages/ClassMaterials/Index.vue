@@ -5,6 +5,7 @@ import InputLabel from '@/Components/InputLabel.vue';
 import MaterialViewer from '@/Components/MaterialViewer.vue';
 import PrimaryButton from '@/Components/PrimaryButton.vue';
 import TextInput from '@/Components/TextInput.vue';
+import { useTranslations } from '@/i18n';
 import { Head, Link, router, useForm, usePage } from '@inertiajs/vue3';
 import { computed, ref } from 'vue';
 
@@ -15,6 +16,7 @@ const props = defineProps({
 });
 
 const page = usePage();
+const { t, intl } = useTranslations();
 const isTeacher = computed(() => page.props.auth?.roles?.includes('profesor'));
 
 const types = [
@@ -62,7 +64,7 @@ function setFile(file) {
     }
 
     if (file.size > maxKb.value * 1024) {
-        fileError.value = `El archivo pesa ${(file.size / 1024 / 1024).toFixed(1)} MB y el máximo es ${(maxKb.value / 1024).toFixed(1)} MB. Comprímelo o compártelo como enlace de Google Drive.`;
+        fileError.value = t('El archivo pesa :size MB y el máximo es :max MB. Comprímelo o compártelo como enlace de Google Drive.', { size: (file.size / 1024 / 1024).toFixed(1), max: (maxKb.value / 1024).toFixed(1) });
         form.file = null;
         return;
     }
@@ -91,23 +93,23 @@ function submit() {
 }
 
 function destroy(material) {
-    if (confirm(`¿Eliminar "${material.title}"? Los estudiantes dejarán de verlo.`)) {
+    if (confirm(t('¿Eliminar ":title"? Los estudiantes dejarán de verlo.', { title: material.title }))) {
         router.delete(route('class-materials.destroy', material.id), { preserveScroll: true });
     }
 }
 
 function dayLabel(date) {
-    return new Intl.DateTimeFormat('es-CO', { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date(`${date}T00:00:00`));
+    return new Intl.DateTimeFormat(intl(), { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date(`${date}T00:00:00`));
 }
 </script>
 
 <template>
-    <Head title="Material de la clase" />
+    <Head :title="$t('Material de la clase')" />
 
     <AppLayout>
         <template #header>
             <h2 class="text-xl font-semibold leading-tight text-gray-800">
-                Material de la clase
+                {{ $t('Material de la clase') }}
             </h2>
         </template>
 
@@ -120,16 +122,15 @@ function dayLabel(date) {
                 <div class="rounded-2xl border border-gray-200 bg-white p-6">
                     <p class="text-sm font-medium text-gray-900">{{ classSession.level }}</p>
                     <p class="text-sm text-gray-600 first-letter:uppercase">
-                        {{ dayLabel(classSession.date) }}, {{ classSession.start_time }} a {{ classSession.end_time }} · {{ classSession.classroom }}
+                        {{ dayLabel(classSession.date) }}, {{ $t(':start a :end', { start: classSession.start_time, end: classSession.end_time }) }} · {{ classSession.classroom }}
                     </p>
                     <p class="mt-2 text-sm text-gray-600">
-                        Solo los estudiantes que quedaron <span class="font-medium text-gray-900">presentes</span> en la asistencia de esta clase
-                        verán este material ({{ classSession.present_count }} actualmente).
+                        {{ $t('Solo los estudiantes que quedaron presentes en la asistencia de esta clase verán este material (:count actualmente).', { count: classSession.present_count }) }}
                     </p>
                 </div>
 
                 <div class="rounded-2xl border border-gray-200 bg-white p-6">
-                    <h3 class="text-sm font-semibold text-gray-900">Agregar material</h3>
+                    <h3 class="text-sm font-semibold text-gray-900">{{ $t('Agregar material') }}</h3>
 
                     <div class="mt-4 grid grid-cols-4 gap-2">
                         <button
@@ -141,17 +142,17 @@ function dayLabel(date) {
                             @click="chooseType(type.value)"
                         >
                             <span class="text-lg" aria-hidden="true">{{ type.icon }}</span>
-                            {{ type.label }}
+                            {{ $t(type.label) }}
                         </button>
                     </div>
 
                     <form class="mt-5 space-y-4" @submit.prevent="submit">
                         <div v-if="!isFileType">
-                            <InputLabel for="url" :value="form.type === 'youtube' ? 'Enlace del video de YouTube' : 'Enlace (URL)'" />
+                            <InputLabel for="url" :value="form.type === 'youtube' ? $t('Enlace del video de YouTube') : $t('Enlace (URL)')" />
                             <TextInput id="url" type="url" v-model="form.url" class="mt-1 block w-full" placeholder="https://..." required />
                             <InputError class="mt-2" :message="form.errors.url" />
                             <div v-if="previewId" class="mt-3 aspect-video w-full overflow-hidden rounded-xl bg-black">
-                                <iframe :src="`https://www.youtube-nocookie.com/embed/${previewId}`" title="Vista previa" class="h-full w-full" allowfullscreen />
+                                <iframe :src="`https://www.youtube-nocookie.com/embed/${previewId}`" :title="$t('Vista previa')" class="h-full w-full" allowfullscreen />
                             </div>
                         </div>
 
@@ -164,9 +165,9 @@ function dayLabel(date) {
                                 @drop.prevent="onDrop"
                             >
                                 <span v-if="form.file" class="font-medium text-gray-900">{{ form.file.name }}</span>
-                                <span v-else class="text-gray-600">Arrastra el archivo aquí o <span class="font-medium text-indigo-600">elígelo</span></span>
+                                <span v-else class="text-gray-600">{{ $t('Arrastra el archivo aquí o') }} <span class="font-medium text-indigo-600">{{ $t('elígelo') }}</span></span>
                                 <span class="mt-1 text-xs text-gray-500">
-                                    {{ form.type === 'pdf' ? 'PDF' : 'JPG, PNG o WEBP' }} · máximo {{ (maxKb / 1024).toFixed(1).replace('.0', '') }} MB
+                                    {{ form.type === 'pdf' ? 'PDF' : $t('JPG, PNG o WEBP') }} · {{ $t('máximo :size MB', { size: (maxKb / 1024).toFixed(1).replace('.0', '') }) }}
                                 </span>
                                 <input type="file" :accept="accept" class="hidden" @change="setFile($event.target.files[0] ?? null)" />
                             </label>
@@ -178,13 +179,13 @@ function dayLabel(date) {
                         </div>
 
                         <div>
-                            <InputLabel for="title" value="Título" />
-                            <TextInput id="title" v-model="form.title" class="mt-1 block w-full" placeholder="Ej.: Presentación del tema, video de repaso" required />
+                            <InputLabel for="title" :value="$t('Título')" />
+                            <TextInput id="title" v-model="form.title" class="mt-1 block w-full" :placeholder="$t('Ej.: Presentación del tema, video de repaso')" required />
                             <InputError class="mt-2" :message="form.errors.title" />
                         </div>
 
                         <div>
-                            <InputLabel for="description" value="Descripción (opcional)" />
+                            <InputLabel for="description" :value="$t('Descripción (opcional)')" />
                             <textarea
                                 id="description"
                                 v-model="form.description"
@@ -194,12 +195,12 @@ function dayLabel(date) {
                             <InputError class="mt-2" :message="form.errors.description" />
                         </div>
 
-                        <PrimaryButton :disabled="form.processing || (isFileType && !form.file)">Agregar material</PrimaryButton>
+                        <PrimaryButton :disabled="form.processing || (isFileType && !form.file)">{{ $t('Agregar material') }}</PrimaryButton>
                     </form>
                 </div>
 
                 <div class="overflow-hidden rounded-2xl border border-gray-200 bg-white">
-                    <h3 class="border-b border-gray-100 px-6 py-3 text-sm font-semibold text-gray-900">Material compartido</h3>
+                    <h3 class="border-b border-gray-100 px-6 py-3 text-sm font-semibold text-gray-900">{{ $t('Material compartido') }}</h3>
                     <ul class="divide-y divide-gray-100">
                         <li v-for="material in materials" :key="material.id" class="space-y-3 px-6 py-4">
                             <div class="flex items-start justify-between gap-4">
@@ -208,22 +209,22 @@ function dayLabel(date) {
                                     <p v-if="material.description" class="mt-1 text-sm text-gray-600">{{ material.description }}</p>
                                 </div>
                                 <button type="button" class="shrink-0 text-sm text-red-600 hover:text-red-900" @click="destroy(material)">
-                                    Eliminar
+                                    {{ $t('Eliminar') }}
                                 </button>
                             </div>
                             <MaterialViewer :material="material" />
                         </li>
                         <li v-if="materials.length === 0" class="px-6 py-4 text-center text-sm text-gray-500">
-                            Todavía no has compartido material en esta clase.
+                            {{ $t('Todavía no has compartido material en esta clase.') }}
                         </li>
                     </ul>
                 </div>
 
                 <Link v-if="isTeacher" :href="route('dashboard')" class="inline-block text-sm text-gray-600 hover:text-gray-900">
-                    Volver al panel
+                    {{ $t('Volver al panel') }}
                 </Link>
                 <Link v-else :href="route('class-sessions.index')" class="inline-block text-sm text-gray-600 hover:text-gray-900">
-                    Volver al calendario
+                    {{ $t('Volver al calendario') }}
                 </Link>
             </div>
         </div>

@@ -117,7 +117,7 @@ Las fases 8 a 14 salen de la revisión de la plataforma hecha por la institució
 
 ### Fase 14: plataforma en inglés
 
-- [ ] Portales de estudiantes y teachers en inglés. (Parte 20)
+- [x] Portales de estudiantes y teachers en inglés. (Parte 20)
 
 ### Fuera del desarrollo
 
@@ -149,7 +149,8 @@ Marca cada punto cuando quede decidido. Las preguntas de producto o legales debe
 - [ ] Asistencia: definir con los teachers el formato que quieren ver. (Parte 17.1)
 - [x] Titular: se dejó flexible. Puede ser el acudiente o quien paga (se escribe su nombre y correo al darle acceso) y un mismo titular puede tener varios estudiantes. (Parte 19)
 - [ ] Cartera: recibir el formato de Excel de cartera. (Parte 18.3)
-- [ ] Inglés: decidir si el idioma es fijo en inglés o si cada usuario puede elegir entre inglés y español. (Parte 20)
+- [x] Inglés: inglés por defecto y cada usuario del portal puede cambiar a español desde su menú o su perfil. Confirmar que así sirve. (Parte 20)
+- [ ] Inglés: decidir si también se traducen los correos y notificaciones, y los PDF (contratos, constancias y certificados), que hoy siguen en español. (Parte 20)
 
 ---
 
@@ -613,6 +614,8 @@ Se envía un mensaje automático **desde el número de la institución** cuando 
 
 ## 20. Inglés para estudiantes y teachers
 
-- Pasar los textos de los portales de estudiantes y teachers a archivos de traducción, con inglés como idioma principal.
-- Las pantallas del personal administrativo siguen en español.
-- **⏳ Pendiente:** idioma fijo o selector por usuario.
+- Los portales de estudiantes, teachers y titulares están en **inglés por defecto**. Cada usuario puede pasarlos a español desde el menú de su foto o desde "Mi perfil", y la preferencia queda guardada.
+- Las pantallas del personal administrativo siguen siempre en español, incluidas las que comparte con el portal (calendario, asistencia, material, planeación, documentos académicos).
+- Los textos están en `lang/en.json`, con el texto en español como clave: para corregir o agregar una traducción basta editar ese archivo. Si falta una traducción, se muestra el texto en español.
+- También se traducen los mensajes de confirmación y de error que ve el portal (reservas, solicitudes de documentos, material, planeación).
+- Siguen en español: los correos y notificaciones, los PDF (contratos, constancias y certificados) y las pantallas públicas (inicio de sesión, políticas, firma a distancia).

@@ -61,6 +61,6 @@ class StudentContractController extends Controller
             $recordAudit->handle('revocado', 'contratos', $student, "{$student->name} revocó la autorización de uso de imágenes");
         }
 
-        return back()->with('success', 'Revocaste la autorización de uso de imágenes. La institución ya no podrá publicar fotos o videos tuyos.');
+        return back()->with('success', __('Revocaste la autorización de uso de imágenes. La institución ya no podrá publicar fotos o videos tuyos.'));
     }
 }

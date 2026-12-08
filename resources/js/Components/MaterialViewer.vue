@@ -39,9 +39,9 @@ function size(bytes) {
                 <span class="rounded-md bg-red-50 px-2 py-1 text-xs font-bold text-red-700">PDF</span>
                 <span class="min-w-0 flex-1 truncate text-sm text-gray-700">{{ material.file_name }} <span class="text-gray-400">{{ size(material.file_size) }}</span></span>
                 <button type="button" class="text-sm font-medium text-indigo-600 hover:text-indigo-800" @click="showPdf = !showPdf">
-                    {{ showPdf ? 'Ocultar' : 'Ver aquí' }}
+                    {{ showPdf ? $t('Ocultar') : $t('Ver aquí') }}
                 </button>
-                <a :href="material.file_url" target="_blank" rel="noopener" class="text-sm text-gray-600 hover:text-gray-900">Abrir</a>
+                <a :href="material.file_url" target="_blank" rel="noopener" class="text-sm text-gray-600 hover:text-gray-900">{{ $t('Abrir') }}</a>
             </div>
             <iframe v-if="showPdf" :src="material.file_url" :title="material.title" class="mt-2 h-[70vh] w-full rounded-xl border border-gray-200" />
         </template>

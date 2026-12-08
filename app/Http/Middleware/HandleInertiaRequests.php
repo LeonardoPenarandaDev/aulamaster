@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use App\Models\InstitutionSetting;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -38,6 +39,12 @@ class HandleInertiaRequests extends Middleware
                 'avatar_url' => fn () => $request->user()?->hasRole('estudiante') ? $request->user()->student?->photo_url : null,
             ],
             'institution' => fn () => InstitutionSetting::branding(),
+            // Textos del portal en el idioma del usuario (parte 20 del plan de
+            // mejoras). La clave es el texto en español, así que en español no
+            // hace falta enviar nada.
+            'locale' => fn () => app()->getLocale(),
+            'locales' => fn () => $request->user()?->usesPortal() ? User::PORTAL_LOCALES : null,
+            'translations' => fn () => $this->translations(),
             // Pestaña en la que el administrador ve la plataforma como un estudiante.
             'impersonating' => fn () => $request->attributes->has(ImpersonateStudentInTab::ATTRIBUTE)
                 ? ['student' => $request->user()?->name, 'admin' => $request->attributes->get(ImpersonateStudentInTab::ATTRIBUTE)->name]
@@ -59,6 +66,21 @@ class HandleInertiaRequests extends Middleware
                     ?? [],
             ],
         ];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    protected function translations(): array
+    {
+        $locale = app()->getLocale();
+        $path = lang_path("{$locale}.json");
+
+        if ($locale === 'es' || ! is_file($path)) {
+            return [];
+        }
+
+        return once(fn () => json_decode((string) file_get_contents($path), true) ?? []);
     }
 
     /**
