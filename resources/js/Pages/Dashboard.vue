@@ -82,6 +82,19 @@ function money(value) {
                             :color="card.color"
                         />
                     </div>
+
+                    <section v-if="stats.students_by_program" class="rounded-2xl border border-slate-200/80 bg-white p-5">
+                        <div class="flex flex-wrap items-baseline justify-between gap-2">
+                            <h3 class="text-base font-semibold text-gray-900">Estudiantes activos por programa</h3>
+                            <Link :href="route('courses.index')" class="text-xs text-gray-500 hover:text-gray-800">El programa se asigna en cada curso</Link>
+                        </div>
+                        <div class="mt-4 grid grid-cols-2 gap-4 lg:grid-cols-4">
+                            <div v-for="program in stats.students_by_program" :key="program.key" class="rounded-xl bg-slate-50 p-4">
+                                <p class="text-2xl font-bold tabular-nums text-gray-900">{{ program.count }}</p>
+                                <p class="text-sm text-gray-600">{{ program.label }}</p>
+                            </div>
+                        </div>
+                    </section>
                 </template>
 
                 <div v-else class="overflow-hidden rounded-2xl border border-slate-200/80 bg-white">

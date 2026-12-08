@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Models\Course;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -26,6 +27,7 @@ class UpdateCourseRequest extends FormRequest
         return [
             'name' => ['required', 'string', 'max:255', Rule::unique('courses', 'name')->ignore($this->route('course'))],
             'description' => ['nullable', 'string'],
+            'program' => ['nullable', Rule::in(array_keys(Course::PROGRAMS))],
             'status' => ['required', Rule::in(['activo', 'inactivo'])],
         ];
     }

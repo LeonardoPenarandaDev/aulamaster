@@ -9,11 +9,13 @@ import { Head, Link, useForm } from '@inertiajs/vue3';
 
 const props = defineProps({
     course: Object,
+    programs: Object,
 });
 
 const form = useForm({
     name: props.course.name,
     description: props.course.description,
+    program: props.course.program ?? '',
     status: props.course.status,
 });
 
@@ -51,6 +53,16 @@ function submit() {
                                 class="mt-1 block w-full rounded-xl border-slate-200 text-sm shadow-sm shadow-slate-100 focus:border-indigo-500 focus:ring-indigo-500"
                             ></textarea>
                             <InputError class="mt-2" :message="form.errors.description" />
+                        </div>
+
+                        <div>
+                            <InputLabel for="program" value="Programa" />
+                            <select id="program" v-model="form.program" class="mt-1 block w-full rounded-xl border-slate-200 text-sm shadow-sm shadow-slate-100 focus:border-indigo-500 focus:ring-indigo-500">
+                                <option value="">Sin programa</option>
+                                <option v-for="(label, key) in programs" :key="key" :value="key">{{ label }}</option>
+                            </select>
+                            <p class="mt-1 text-xs text-gray-500">Se usa en el dashboard de estudiantes activos por programa.</p>
+                            <InputError class="mt-2" :message="form.errors.program" />
                         </div>
 
                         <div>

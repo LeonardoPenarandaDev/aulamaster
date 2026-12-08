@@ -8,6 +8,7 @@ import { ref } from 'vue';
 const props = defineProps({
     courses: Object,
     filters: Object,
+    programs: Object,
 });
 
 const page = usePage();
@@ -66,6 +67,7 @@ function destroy(course) {
                         <thead class="bg-slate-50/80">
                             <tr>
                                 <th class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">Nombre</th>
+                                <th class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">Programa</th>
                                 <th class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">Niveles</th>
                                 <th class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">Estado</th>
                                 <th class="px-6 py-3"></th>
@@ -74,6 +76,7 @@ function destroy(course) {
                         <tbody class="divide-y divide-slate-100 bg-white">
                             <tr v-for="course in courses.data" :key="course.id" class="transition hover:bg-slate-50/70">
                                 <td class="whitespace-nowrap px-6 py-4 text-sm text-gray-900">{{ course.name }}</td>
+                                <td class="whitespace-nowrap px-6 py-4 text-sm text-gray-500">{{ programs[course.program] ?? '—' }}</td>
                                 <td class="whitespace-nowrap px-6 py-4 text-sm text-gray-500">{{ course.levels_count }}</td>
                                 <td class="whitespace-nowrap px-6 py-4 text-sm">
                                     <span
@@ -100,7 +103,7 @@ function destroy(course) {
                                 </td>
                             </tr>
                             <tr v-if="courses.data.length === 0">
-                                <td colspan="4" class="px-6 py-4 text-center text-sm text-gray-500">
+                                <td colspan="5" class="px-6 py-4 text-center text-sm text-gray-500">
                                     No hay cursos registrados.
                                 </td>
                             </tr>

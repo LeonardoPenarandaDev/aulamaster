@@ -27,6 +27,7 @@ class StoreCourseRequest extends FormRequest
         return [
             'name' => ['required', 'string', 'max:255', Rule::unique('courses', 'name')],
             'description' => ['nullable', 'string'],
+            'program' => ['nullable', Rule::in(array_keys(Course::PROGRAMS))],
             'status' => ['required', Rule::in(['activo', 'inactivo'])],
         ];
     }

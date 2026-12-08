@@ -49,6 +49,7 @@ class User extends Authenticatable
             'is_active' => 'boolean',
             'must_change_password' => 'boolean',
             'privacy_policy_accepted_at' => 'datetime',
+            'last_login_at' => 'datetime',
         ];
     }
 

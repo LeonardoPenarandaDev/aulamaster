@@ -105,11 +105,11 @@ Las fases 8 a 14 salen de la revisión de la plataforma hecha por la institució
 
 ### Fase 12: administración, permisos e informes
 
-- [ ] Mostrar dónde y cómo se ajustan los permisos de administrativos y teachers. (Parte 18.1)
-- [ ] Observaciones del personal administrativo por área (Cartera y Programación). (Parte 18.2)
-- [ ] Dashboard general de estudiantes activos, en total y por programa (Kids, Online, Joven y Adulto). (Parte 18.3)
-- [ ] Dashboard de Cartera con el total de cartera, según el Excel actual. (Parte 18.3)
-- [ ] Contador de uso: estudiantes activos, inactivos y que nunca han ingresado, y último inicio de sesión de cada uno. (Parte 18.4)
+- [x] Mostrar dónde y cómo se ajustan los permisos de administrativos y teachers. (Parte 18.1)
+- [x] Observaciones del personal administrativo por área (Cartera y Programación). (Parte 18.2)
+- [x] Dashboard general de estudiantes activos, en total y por programa (Kids, Online, Joven y Adulto). (Parte 18.3)
+- [x] Dashboard de Cartera con el total de cartera, según el Excel actual. (Parte 18.3)
+- [x] Contador de uso: estudiantes activos, inactivos y que nunca han ingresado, y último inicio de sesión de cada uno. (Parte 18.4)
 
 ### Fase 13: acceso para titulares
 
@@ -137,7 +137,8 @@ Marca cada punto cuando quede decidido. Las preguntas de producto o legales debe
 - [ ] Importación de horarios: decidir si el docente puede quedar vacío, si se importa por día de semana o fecha exacta y si se alerta 48 horas antes. (Parte 11)
 - [ ] Materiales: decidir si se aceptan Word/PowerPoint y si habrá límite total de almacenamiento por nivel. (Parte 12)
 - [ ] WhatsApp: confirmar con Meta la coexistencia del número actual con la API o elegir otro número, y definir quién administrará Meta Business. (Parte 13)
-- [ ] Programas: definir cómo se marca si un nivel o curso es Kids, Online o Joven y Adulto. (Partes 14.2 y 18.3)
+- [ ] Programas: se implementó como un campo "Programa" en cada curso (Kids, Online, Joven y Adulto). Confirmar que así sirve y asignarlo a los cursos existentes. (Partes 14.2 y 18.3)
+- [ ] Dashboard de Cartera: recibir el Excel que se usa hoy para ajustar columnas o agrupaciones que falten. (Parte 18.3)
 - [ ] Parrilla de temas: recibir un ejemplo del archivo que se va a cargar. (Parte 14.2)
 - [ ] Aviso de fotos y videos: confirmar si el estudiante sí firmó la autorización (error) o si se quiere cambiar el texto o quitar el aviso. (Parte 14.4)
 - [ ] Perfil del estudiante: decidir si el cambio de nombre y correo se aplica de inmediato o queda para aprobación de la secretaría. (Parte 14.5)
@@ -581,18 +582,19 @@ Se envía un mensaje automático **desde el número de la institución** cuando 
 ## 18. Administración e informes
 
 ### 18.1 Permisos
-- Mostrar en una pantalla qué puede hacer cada rol (admin, coordinador, cajero, secretaria, teacher) y, si se decide, permitir ajustarlo desde ahí.
+- "Sistema → Permisos" (solo admin): tabla de qué puede hacer cada rol (admin, coordinador, cajero, secretaria, teacher, estudiante) en cada sección: completo, solo consulta o sin acceso. Se calcula de las rutas, así que siempre muestra los permisos reales.
+- Explica dónde se ajustan: el rol del personal en "Usuarios del personal", el de los teachers en "Profesores" y el de los estudiantes al darles acceso al portal. Cambiar lo que puede hacer un rol sigue siendo un ajuste del sistema.
 
 ### 18.2 Observaciones por área
-- Pestaña para el personal administrativo con observaciones por estudiante, separadas por área: **Cartera** y **Programación**.
+- "Personas → Observaciones" (admin, coordinador, cajero y secretaria): observaciones internas por estudiante en dos áreas, **Cartera** y **Programación**, con filtro por área y por estudiante. Cada quien borra las suyas; el admin, cualquiera.
 
 ### 18.3 Dashboards
-- **General:** estudiantes activos en total y por programa (Kids, Online, Joven y Adulto).
-- **Cartera:** total de cartera, siguiendo el formato del Excel que usa hoy la institución.
+- **General:** en el Dashboard, los estudiantes activos por programa (Kids, Online, Joven y Adulto, y "Sin programa"), según el curso de su matrícula en curso. El programa se asigna en el formulario de cada curso.
+- **Cartera:** "Finanzas → Dashboard de cartera" (admin y cajero): total de cartera, vencida (misma regla de "Cartera en mora") y por vencer; antigüedad de lo vencido (1–30, 31–60, 61–90 y más de 90 días); lo por vencer por mes; y el saldo por programa y por tipo de cobro. Falta compararlo con el Excel actual.
 
 ### 18.4 Uso de la plataforma
-- Guardar el último inicio de sesión de cada usuario.
-- Indicadores: estudiantes activos, inactivos y que nunca han ingresado, con el último inicio de sesión de cada uno y filtros.
+- Se guarda el último inicio de sesión de cada usuario ("Ver como el estudiante" no cuenta).
+- "Sistema → Uso de la plataforma" (solo admin): estudiantes activos en la plataforma (entraron en los últimos 30 días), sin entrar hace más de 30 días, que nunca han ingresado y sin acceso, con el último inicio de sesión de cada uno, búsqueda y filtro por estado del estudiante.
 
 ---
 

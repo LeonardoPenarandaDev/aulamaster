@@ -59,12 +59,13 @@ const navigation = computed(() => [
     },
     {
         label: 'Personas',
-        show: has('admin', 'cajero', 'secretaria'),
+        show: has('admin', 'coordinador', 'cajero', 'secretaria'),
         items: [
             { label: 'Estudiantes', icon: 'users', route: 'students.index', active: ['students.*'], show: has('admin', 'secretaria') },
             { label: 'Profesores', icon: 'teacher', route: 'teachers.index', active: ['teachers.*'], show: has('admin') },
-            { label: 'Matrículas', icon: 'document', route: 'enrollments.index', active: ['enrollments.*'], show: true },
+            { label: 'Matrículas', icon: 'document', route: 'enrollments.index', active: ['enrollments.*'], show: has('admin', 'cajero', 'secretaria') },
             { label: 'Mensajes', icon: 'users', route: 'announcements.index', active: ['announcements.*'], show: has('admin') },
+            { label: 'Observaciones', icon: 'clipboard', route: 'student-observations.index', active: ['student-observations.*'], show: true },
         ],
     },
     {
@@ -83,6 +84,7 @@ const navigation = computed(() => [
         show: has('admin', 'cajero', 'secretaria'),
         items: [
             { label: 'Pagos', icon: 'wallet', route: 'payments.index', active: ['payments.*'], show: true },
+            { label: 'Dashboard de cartera', icon: 'chart', route: 'portfolio.index', active: ['portfolio.*'], show: has('admin', 'cajero') },
             { label: 'Cartera en mora', icon: 'alert-triangle', route: 'collections.index', active: ['collections.*'], show: true },
             { label: 'Constancias y certificados', icon: 'document', route: 'document-requests.index', active: ['document-requests.*'], show: true },
             { label: 'Promociones', icon: 'coins', route: 'promotions.index', active: ['promotions.*', 'referrals.*'], show: has('admin', 'cajero') },
@@ -95,6 +97,8 @@ const navigation = computed(() => [
         items: [
             { label: 'Usuarios del personal', icon: 'users', route: 'staff-users.index', active: ['staff-users.*'], show: has('admin') },
             { label: 'Restablecer contraseñas', icon: 'shield', route: 'password-resets.index', active: ['password-resets.*'], show: true },
+            { label: 'Permisos', icon: 'shield', route: 'role-permissions.index', active: ['role-permissions.*'], show: has('admin') },
+            { label: 'Uso de la plataforma', icon: 'chart', route: 'platform-usage.index', active: ['platform-usage.*'], show: has('admin') },
             { label: 'Plantillas de contrato', icon: 'document', route: 'contract-templates.index', active: ['contract-templates.*'], show: has('admin') },
             { label: 'Checklist del alumno', icon: 'check-circle', route: 'checklist-items.index', active: ['checklist-items.*'], show: has('admin') },
             { label: 'Auditoría', icon: 'clipboard', route: 'audit-logs.index', active: ['audit-logs.*'], show: has('admin') },

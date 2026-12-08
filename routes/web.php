@@ -33,8 +33,10 @@ use App\Http\Controllers\LevelController;
 use App\Http\Controllers\LevelTopicController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\PaymentController;
+use App\Http\Controllers\PlatformUsageController;
 use App\Http\Controllers\PolicyController;
 use App\Http\Controllers\PortalAccessController;
+use App\Http\Controllers\PortfolioController;
 use App\Http\Controllers\PrivacyConsentController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PromotionController;
@@ -43,6 +45,7 @@ use App\Http\Controllers\RecoverySettingController;
 use App\Http\Controllers\ReferralController;
 use App\Http\Controllers\RemoteContractSigningController;
 use App\Http\Controllers\ReportController;
+use App\Http\Controllers\RolePermissionController;
 use App\Http\Controllers\StaffUserController;
 use App\Http\Controllers\StudentAccountController;
 use App\Http\Controllers\StudentChecklistController;
@@ -52,6 +55,7 @@ use App\Http\Controllers\StudentDocumentController;
 use App\Http\Controllers\StudentImportController;
 use App\Http\Controllers\StudentManualController;
 use App\Http\Controllers\StudentMaterialController;
+use App\Http\Controllers\StudentObservationController;
 use App\Http\Controllers\StudentPhotoController;
 use App\Http\Controllers\StudentScheduleController;
 use App\Http\Controllers\StudentTopicController;
@@ -248,6 +252,22 @@ Route::middleware(['auth', 'verified', 'role:admin|coordinador|profesor'])->grou
     Route::post('planeacion', [ClassPlanController::class, 'store'])->name('class-plans.store');
     Route::put('planeacion/{class_plan}', [ClassPlanController::class, 'update'])->name('class-plans.update');
     Route::delete('planeacion/{class_plan}', [ClassPlanController::class, 'destroy'])->name('class-plans.destroy');
+});
+
+// Administración e informes (fase 12 del plan de mejoras).
+Route::middleware(['auth', 'verified', 'role:admin'])->group(function () {
+    Route::get('permisos', [RolePermissionController::class, 'index'])->name('role-permissions.index');
+    Route::get('uso-de-la-plataforma', [PlatformUsageController::class, 'index'])->name('platform-usage.index');
+});
+
+Route::middleware(['auth', 'verified', 'role:admin|cajero'])->group(function () {
+    Route::get('dashboard-cartera', [PortfolioController::class, 'index'])->name('portfolio.index');
+});
+
+Route::middleware(['auth', 'verified', 'role:admin|coordinador|cajero|secretaria'])->group(function () {
+    Route::get('observaciones', [StudentObservationController::class, 'index'])->name('student-observations.index');
+    Route::post('observaciones', [StudentObservationController::class, 'store'])->name('student-observations.store');
+    Route::delete('observaciones/{student_observation}', [StudentObservationController::class, 'destroy'])->name('student-observations.destroy');
 });
 
 // Mensajes del administrador a estudiantes y teachers (parte 16.1 del plan de mejoras).

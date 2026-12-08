@@ -16,7 +16,7 @@ class GetAdminDashboardStats
     /**
      * Indicadores del dashboard administrativo (sección 35 del plan).
      *
-     * @return array<string, int|float>
+     * @return array<string, int|float|list<array{key: string, label: string, count: int}>>
      */
     public function handle(): array
     {
@@ -33,7 +33,40 @@ class GetAdminDashboardStats
             'income_this_month' => (float) Payment::where('status', 'pagado')
                 ->whereBetween('paid_at', [now()->startOfMonth()->toDateString(), now()->endOfMonth()->toDateString()])
                 ->sum('final_amount'),
+            'students_by_program' => $this->countActiveStudentsByProgram(),
         ];
+    }
+
+    /**
+     * Estudiantes activos por programa (parte 18.3 del plan de mejoras),
+     * según el curso de su matrícula en curso. Un estudiante con niveles en
+     * dos programas cuenta en ambos.
+     *
+     * @return list<array{key: string, label: string, count: int}>
+     */
+    protected function countActiveStudentsByProgram(): array
+    {
+        $programsByStudent = Enrollment::query()
+            ->whereIn('enrollments.status', ['pendiente', 'activa', 'en_recuperacion', 'extendida'])
+            ->whereHas('student', fn ($query) => $query->where('students.status', 'activo'))
+            ->join('levels', 'levels.id', '=', 'enrollments.level_id')
+            ->join('courses', 'courses.id', '=', 'levels.course_id')
+            ->get(['enrollments.student_id', 'courses.program'])
+            ->groupBy('student_id')
+            ->map(fn ($rows) => $rows->pluck('program')->filter()->unique());
+
+        $rows = collect(Course::PROGRAMS)
+            ->map(fn (string $label, string $key) => [
+                'key' => $key,
+                'label' => $label,
+                'count' => $programsByStudent->filter(fn ($programs) => $programs->contains($key))->count(),
+            ])
+            ->values();
+
+        $withoutProgram = Student::where('status', 'activo')->count()
+            - $programsByStudent->filter(fn ($programs) => $programs->isNotEmpty())->count();
+
+        return $rows->push(['key' => 'sin_programa', 'label' => 'Sin programa', 'count' => max(0, $withoutProgram)])->all();
     }
 
     /**

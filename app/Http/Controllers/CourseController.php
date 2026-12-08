@@ -27,6 +27,7 @@ class CourseController extends Controller
                 ->paginate(15)
                 ->withQueryString(),
             'filters' => request()->only('search'),
+            'programs' => Course::PROGRAMS,
         ]);
     }
 
@@ -37,7 +38,9 @@ class CourseController extends Controller
     {
         Gate::authorize('create', Course::class);
 
-        return Inertia::render('Courses/Create');
+        return Inertia::render('Courses/Create', [
+            'programs' => Course::PROGRAMS,
+        ]);
     }
 
     /**
@@ -59,6 +62,7 @@ class CourseController extends Controller
 
         return Inertia::render('Courses/Edit', [
             'course' => $course,
+            'programs' => Course::PROGRAMS,
         ]);
     }
 
