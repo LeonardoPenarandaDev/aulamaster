@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\AbsenceCallTaskController;
+use App\Http\Controllers\AnnouncementController;
 use App\Http\Controllers\AppearanceController;
 use App\Http\Controllers\AttendanceController;
 use App\Http\Controllers\AttendanceCorrectionController;
@@ -220,6 +222,18 @@ Route::middleware(['auth', 'verified', 'role:estudiante'])->group(function () {
     Route::get('mis-certificados/{enrollment}', [EnrollmentController::class, 'certificate'])->name('student-certificates.download');
     Route::get('mis-documentos', [StudentDocumentController::class, 'index'])->name('student-documents.index');
     Route::post('mis-documentos', [StudentDocumentController::class, 'store'])->name('student-documents.store');
+});
+
+// Mensajes del administrador a estudiantes y teachers (parte 16.1 del plan de mejoras).
+Route::middleware(['auth', 'verified', 'role:admin'])->group(function () {
+    Route::get('mensajes', [AnnouncementController::class, 'index'])->name('announcements.index');
+    Route::post('mensajes', [AnnouncementController::class, 'store'])->name('announcements.store');
+});
+
+// Llamadas a estudiantes que siguen faltando (parte 16.3 del plan de mejoras).
+Route::middleware(['auth', 'verified', 'role:admin|coordinador|secretaria'])->group(function () {
+    Route::get('llamadas-inasistencia', [AbsenceCallTaskController::class, 'index'])->name('absence-call-tasks.index');
+    Route::post('llamadas-inasistencia/{absence_call_task}', [AbsenceCallTaskController::class, 'complete'])->name('absence-call-tasks.complete');
 });
 
 // Constancias y certificados (parte 15.4 del plan de mejoras): el personal

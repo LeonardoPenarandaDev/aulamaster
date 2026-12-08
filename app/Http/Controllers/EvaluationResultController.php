@@ -14,6 +14,7 @@ use App\Models\Payment;
 use App\Models\Student;
 use App\Models\Teacher;
 use App\Notifications\EvaluationFailedNotification;
+use App\Notifications\EvaluationResultPublishedNotification;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
@@ -114,9 +115,11 @@ class EvaluationResultController extends Controller
             'registered_by_id' => $request->user()->id,
         ]);
 
-        if ($result->result === 'reprobado') {
-            $notifyStudent->handle($enrollment->student, new EvaluationFailedNotification($result));
-        }
+        // Parte 16.2 del plan de mejoras: el estudiante siempre se entera del
+        // resultado; si es menor, también su acudiente.
+        $notifyStudent->handleWithGuardian($enrollment->student, $result->result === 'reprobado'
+            ? new EvaluationFailedNotification($result)
+            : new EvaluationResultPublishedNotification($result));
 
         $evaluateCompletion->handle($enrollment->fresh());
 

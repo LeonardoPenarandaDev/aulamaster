@@ -92,9 +92,9 @@ Las fases 8 a 14 salen de la revisión de la plataforma hecha por la institució
 
 ### Fase 10: comunicación
 
-- [ ] Mensajes del administrador a estudiantes o teachers, generales o específicos, desde el Dashboard. (Parte 16.1)
-- [ ] Notificar al estudiante cuando se carguen los resultados de sus exámenes. (Parte 16.2)
-- [ ] Ampliar el aviso de inasistencia: mensaje semanal al titular y al estudiante, y tarea "Llamar estudiante código…" para Ms. Angely después de dos avisos. (Parte 16.3; amplía la parte 13)
+- [x] Mensajes del administrador a estudiantes o teachers, generales o específicos, desde el Dashboard. (Parte 16.1)
+- [x] Notificar al estudiante cuando se carguen los resultados de sus exámenes. (Parte 16.2)
+- [x] Ampliar el aviso de inasistencia: mensaje semanal al titular y al estudiante, y tarea "Llamar estudiante código…" para Ms. Angely después de dos avisos. (Parte 16.3; amplía la parte 13)
 
 ### Fase 11: seguimiento académico
 
@@ -537,15 +537,20 @@ Se envía un mensaje automático **desde el número de la institución** cuando 
 ## 16. Mensajes y notificaciones
 
 ### 16.1 Mensajes del administrador
-- Desde el Dashboard, el admin envía un mensaje a todos los estudiantes, a todos los teachers, a un nivel o a personas concretas.
-- Se ve dentro de la plataforma y, opcionalmente, se envía por correo.
+- Desde el Dashboard (botón "Enviar mensaje") o desde "Personas → Mensajes", el admin envía un mensaje a todos los estudiantes, a todos los teachers, a ambos, a los estudiantes de un nivel o a personas concretas.
+- Llega al centro de notificaciones (la campana) y, si se marca, también por correo. Solo reciben los usuarios activos con acceso a la plataforma.
+- Queda un historial de los mensajes enviados con su número de destinatarios.
 
 ### 16.2 Resultados de exámenes
-- Al cargar el resultado de una evaluación, el estudiante recibe una notificación.
+- Al cargar el resultado de una evaluación, el estudiante recibe una notificación en la plataforma y por correo; si es menor, también su acudiente. Si reprobó, el aviso explica que entra en recuperación.
 
 ### 16.3 Inasistencias (amplía la parte 13)
-- El aviso es **semanal** y va al **titular y al estudiante**.
-- Si el estudiante ya recibió **dos avisos** y sigue faltando, en el acceso de **Ms. Angely** aparece la tarea "Llamar estudiante código…", que se marca como hecha con el resultado de la llamada.
+- El aviso es **semanal**: el comando `app:send-absence-notices` corre cada lunes a las 7:30 con las faltas de la semana anterior.
+- Va al **estudiante** (plataforma y correo) y al **acudiente** (correo), con el número de faltas. Las faltas excusadas no cuentan y solo se avisa a quien tiene una matrícula en curso.
+- Un aviso por estudiante y semana, registrado en `absence_notices`.
+- Si el estudiante ya recibió **dos avisos seguidos** y vuelve a faltar, se crea la tarea "Llamar estudiante código…" en "Seguimiento → Llamadas por inasistencia" y se avisa al admin, al coordinador y a la secretaria. Se marca como hecha con el resultado de la llamada y una nota.
+- Mientras no se defina el usuario de Ms. Angely, las llamadas las ven el admin, el coordinador y la secretaria.
+- Cuando Meta apruebe la plantilla (parte 13), el mismo aviso se enviará también por WhatsApp.
 
 ---
 

@@ -60,16 +60,18 @@ const navigation = computed(() => [
             { label: 'Estudiantes', icon: 'users', route: 'students.index', active: ['students.*'], show: has('admin', 'secretaria') },
             { label: 'Profesores', icon: 'teacher', route: 'teachers.index', active: ['teachers.*'], show: has('admin') },
             { label: 'Matrículas', icon: 'document', route: 'enrollments.index', active: ['enrollments.*'], show: true },
+            { label: 'Mensajes', icon: 'users', route: 'announcements.index', active: ['announcements.*'], show: has('admin') },
         ],
     },
     {
         label: 'Seguimiento',
-        show: has('admin'),
+        show: has('admin', 'coordinador', 'secretaria'),
         items: [
-            { label: 'Asistencias', icon: 'check-circle', route: 'attendance.index', active: ['attendance.index'], show: true },
-            { label: 'Inasistencias', icon: 'alert-triangle', route: 'attendance.absences', active: ['attendance.absences'], show: true },
-            { label: 'Evaluaciones', icon: 'clipboard', route: 'evaluation-results.index', active: ['evaluation-results.*', 'evaluations.*'], show: true },
-            { label: 'Recuperaciones', icon: 'refresh', route: 'recovery.index', active: ['recovery.*', 'recovery-settings.*'], show: true },
+            { label: 'Asistencias', icon: 'check-circle', route: 'attendance.index', active: ['attendance.index'], show: has('admin') },
+            { label: 'Inasistencias', icon: 'alert-triangle', route: 'attendance.absences', active: ['attendance.absences'], show: has('admin') },
+            { label: 'Llamadas por inasistencia', icon: 'alert-triangle', route: 'absence-call-tasks.index', active: ['absence-call-tasks.*'], show: true },
+            { label: 'Evaluaciones', icon: 'clipboard', route: 'evaluation-results.index', active: ['evaluation-results.*', 'evaluations.*'], show: has('admin') },
+            { label: 'Recuperaciones', icon: 'refresh', route: 'recovery.index', active: ['recovery.*', 'recovery-settings.*'], show: has('admin') },
         ],
     },
     {
