@@ -15,7 +15,7 @@ const STAFF_ROLES = ['admin', 'coordinador', 'cajero', 'secretaria'];
 
 const layout = computed(() => {
     const roles = page.props.auth.roles ?? [];
-    const isPortalUser = roles.some((role) => ['estudiante', 'profesor'].includes(role));
+    const isPortalUser = roles.some((role) => ['estudiante', 'profesor', 'titular'].includes(role));
 
     return isPortalUser && !roles.some((role) => STAFF_ROLES.includes(role)) ? PortalLayout : AuthenticatedLayout;
 });

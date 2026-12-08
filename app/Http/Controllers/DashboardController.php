@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Actions\Dashboard\GetAdminDashboardStats;
+use App\Actions\Dashboard\GetHolderDashboardData;
 use App\Actions\Dashboard\GetStudentDashboardData;
 use App\Actions\Dashboard\GetTeacherDashboardData;
 use Illuminate\Http\RedirectResponse;
@@ -21,6 +22,7 @@ class DashboardController extends Controller
         GetAdminDashboardStats $getAdminStats,
         GetTeacherDashboardData $getTeacherData,
         GetStudentDashboardData $getStudentData,
+        GetHolderDashboardData $getHolderData,
     ): Response|RedirectResponse {
         $user = $request->user();
 
@@ -47,6 +49,12 @@ class DashboardController extends Controller
         if ($user->hasRole('profesor') && $user->teacher) {
             return Inertia::render('Portal/TeacherDashboard', [
                 'teacherData' => $getTeacherData->handle($user->teacher),
+            ]);
+        }
+
+        if ($user->hasRole('titular')) {
+            return Inertia::render('Portal/HolderDashboard', [
+                'students' => $getHolderData->handle($user),
             ]);
         }
 

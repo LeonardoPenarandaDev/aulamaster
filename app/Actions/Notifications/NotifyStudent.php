@@ -35,7 +35,12 @@ class NotifyStudent
     {
         $this->handle($student, $notification);
 
-        if ($student->isMinor() && $student->guardian_email && $student->guardian_email !== $student->email) {
+        // Si el acudiente ya tiene acceso como titular, recibe su propio aviso
+        // (AccountHolderPaymentNotification) y no se le duplica el correo.
+        $guardianIsHolder = $student->guardian_email
+            && $student->accountHolders()->where('is_active', true)->where('email', $student->guardian_email)->exists();
+
+        if ($student->isMinor() && $student->guardian_email && $student->guardian_email !== $student->email && ! $guardianIsHolder) {
             NotificationFacade::route('mail', $student->guardian_email)->notify($notification);
         }
     }

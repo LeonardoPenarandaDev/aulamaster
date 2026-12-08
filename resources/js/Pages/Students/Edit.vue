@@ -16,6 +16,7 @@ const props = defineProps({
     documentTypes: Object,
     signedContracts: Array,
     canImpersonate: { type: Boolean, default: false },
+    accountHolders: { type: Array, default: () => [] },
     checklist: { type: Object, default: () => ({ done: 0, total: 0, complete: false, items: [] }) },
 });
 
@@ -83,6 +84,23 @@ function toggleChecklistItem(item) {
 }
 
 const accessForm = useForm({});
+
+// Acceso del titular (parte 19 del plan de mejoras): por defecto, el acudiente.
+const holderForm = useForm({
+    name: props.student.guardian_name ?? '',
+    email: props.student.guardian_email ?? '',
+    phone: props.student.guardian_phone ?? '',
+});
+
+function grantHolderAccess() {
+    holderForm.post(route('students.account-holders.store', props.student.id), { preserveScroll: true });
+}
+
+function revokeHolderAccess(holder) {
+    if (confirm(`¿Quitar a ${holder.name} el acceso a la información de ${props.student.name}?`)) {
+        router.delete(route('students.account-holders.destroy', [props.student.id, holder.id]), { preserveScroll: true });
+    }
+}
 
 function grantAccess() {
     accessForm.post(route('students.portal-access.store', props.student.id));
@@ -250,6 +268,46 @@ function grantAccess() {
                         </li>
                     </ul>
                     <p v-else class="mt-2 text-sm text-gray-500">Todavía no tiene contratos firmados.</p>
+                </div>
+
+                <div class="mt-6 rounded-2xl border border-slate-200/80 bg-white p-6">
+                    <h3 class="text-sm font-medium text-gray-900">Acceso del titular</h3>
+                    <p class="mt-1 text-sm text-gray-600">
+                        El titular (acudiente o quien paga) entra con su propio usuario y solo puede consultar el estado de cuenta y el
+                        informe académico. Recibe un recordatorio amable de cada mensualidad. Si ya es titular de otro estudiante, se le
+                        agrega este con el mismo usuario.
+                    </p>
+
+                    <ul v-if="accountHolders.length" class="mt-3 divide-y divide-slate-100 rounded-xl border border-slate-100 text-sm">
+                        <li v-for="holder in accountHolders" :key="holder.id" class="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
+                            <div>
+                                <p class="font-medium text-gray-900">{{ holder.name }} <span v-if="!holder.is_active" class="text-xs font-normal text-gray-500">(cuenta desactivada)</span></p>
+                                <p class="text-gray-500">{{ holder.email }} · {{ holder.last_login_at ? `último ingreso ${holder.last_login_at}` : 'no ha ingresado' }}</p>
+                            </div>
+                            <button type="button" class="text-xs font-medium text-rose-600 hover:text-rose-800" @click="revokeHolderAccess(holder)">Quitar acceso</button>
+                        </li>
+                    </ul>
+
+                    <form class="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-3" @submit.prevent="grantHolderAccess">
+                        <div>
+                            <InputLabel for="holder_name" value="Nombre del titular" />
+                            <TextInput id="holder_name" v-model="holderForm.name" class="mt-1 block w-full" required />
+                            <InputError class="mt-1" :message="holderForm.errors.name" />
+                        </div>
+                        <div>
+                            <InputLabel for="holder_email" value="Correo (será su usuario)" />
+                            <TextInput id="holder_email" v-model="holderForm.email" type="email" class="mt-1 block w-full" required />
+                            <InputError class="mt-1" :message="holderForm.errors.email" />
+                        </div>
+                        <div>
+                            <InputLabel for="holder_phone" value="Celular (para enviar el acceso por WhatsApp)" />
+                            <TextInput id="holder_phone" v-model="holderForm.phone" class="mt-1 block w-full" />
+                            <InputError class="mt-1" :message="holderForm.errors.phone" />
+                        </div>
+                        <div class="sm:col-span-3">
+                            <PrimaryButton :disabled="holderForm.processing">Dar acceso al titular</PrimaryButton>
+                        </div>
+                    </form>
                 </div>
 
                 <div v-if="isAdmin" class="mt-6 rounded-2xl border border-slate-200/80 bg-white p-6">

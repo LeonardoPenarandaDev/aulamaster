@@ -25,6 +25,7 @@ class GetRolePermissionMatrix
         'secretaria' => 'Secretaria',
         'profesor' => 'Teacher',
         'estudiante' => 'Estudiante',
+        'titular' => 'Titular',
     ];
 
     /**
@@ -51,6 +52,7 @@ class GetRolePermissionMatrix
             'Matrículas' => ['enrollments'],
             'Firma de contratos' => ['contract-signatures'],
             'Observaciones por área' => ['student-observations'],
+            'Acceso de titulares' => ['students.account-holders'],
             'Mensajes' => ['announcements'],
         ],
         'Seguimiento' => [
@@ -83,6 +85,9 @@ class GetRolePermissionMatrix
             'Mis temas' => ['student-topics'],
             'Contratos, documentos y certificados' => ['student-contracts', 'student-documents', 'student-certificates'],
             'Estado de cuenta' => ['student-account'],
+        ],
+        'Portal del titular' => [
+            'Cartera e informe académico de sus estudiantes' => ['holder-students'],
         ],
     ];
 
@@ -128,12 +133,18 @@ class GetRolePermissionMatrix
                 continue;
             }
 
-            $prefix = explode('.', $name)[0];
+            // Se registra con el primer segmento del nombre ("students") y con
+            // los dos primeros ("students.account-holders"), para las secciones
+            // que viven dentro de otra.
+            $segments = explode('.', $name);
+            $prefixes = array_unique([$segments[0], implode('.', array_slice($segments, 0, 2))]);
             $level = array_diff($route->methods(), ['GET', 'HEAD']) === [] ? 'consulta' : 'completo';
 
-            foreach ($roles as $role) {
-                if (($access[$prefix][$role] ?? null) !== 'completo') {
-                    $access[$prefix][$role] = $level;
+            foreach ($prefixes as $prefix) {
+                foreach ($roles as $role) {
+                    if (($access[$prefix][$role] ?? null) !== 'completo') {
+                        $access[$prefix][$role] = $level;
+                    }
                 }
             }
         }

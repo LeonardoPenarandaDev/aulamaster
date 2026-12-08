@@ -16,7 +16,7 @@ class SendPortalCredentials
     /**
      * @return array{name: string, email: string, password: string, emailed: bool, phone: string|null, message: string}
      */
-    public function handle(User $user, string $password, bool $isReset = false): array
+    public function handle(User $user, string $password, bool $isReset = false, ?string $phone = null): array
     {
         $student = $user->student;
         $emailed = false;
@@ -34,7 +34,7 @@ class SendPortalCredentials
             'email' => $user->email,
             'password' => $password,
             'emailed' => $emailed,
-            'phone' => $toGuardian ? $student->guardian_phone : $student?->phone,
+            'phone' => $phone ?? ($toGuardian ? $student->guardian_phone : $student?->phone),
             'message' => implode("\n", [
                 $toGuardian ? "Hola {$student->guardian_name}, estos son los datos de ingreso de {$user->name} a la plataforma:" : "Hola {$user->name}, estos son tus datos para ingresar a la plataforma:",
                 route('login'),

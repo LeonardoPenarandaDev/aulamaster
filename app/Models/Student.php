@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
@@ -103,6 +104,15 @@ class Student extends Model
             "{$field}.mimes" => 'La foto debe ser JPG, PNG o WEBP.',
             "{$field}.max" => 'La foto no puede pesar más de 8 MB.',
         ];
+    }
+
+    /**
+     * Titulares con acceso de consulta a la cartera y al informe académico
+     * del estudiante (parte 19 del plan de mejoras).
+     */
+    public function accountHolders(): BelongsToMany
+    {
+        return $this->belongsToMany(User::class, 'student_account_holders')->withTimestamps();
     }
 
     public function user(): BelongsTo

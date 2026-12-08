@@ -113,7 +113,7 @@ Las fases 8 a 14 salen de la revisión de la plataforma hecha por la institució
 
 ### Fase 13: acceso para titulares
 
-- [ ] Acceso del titular para consultar cartera e informe académico, con recordatorio amable cuando la mensualidad esté pendiente. (Parte 19)
+- [x] Acceso del titular para consultar cartera e informe académico, con recordatorio amable cuando la mensualidad esté pendiente. (Parte 19)
 
 ### Fase 14: plataforma en inglés
 
@@ -147,7 +147,7 @@ Marca cada punto cuando quede decidido. Las preguntas de producto o legales debe
 - [ ] Resultados de exámenes: aclarar si "notificación al website" es un aviso dentro de la plataforma, un correo o un WhatsApp. (Parte 16.2)
 - [ ] Inasistencias: confirmar si Ms. Angely tendrá un usuario propio y con qué rol. (Parte 16.3)
 - [ ] Asistencia: definir con los teachers el formato que quieren ver. (Parte 17.1)
-- [ ] Titular: confirmar si el titular es el acudiente o quien paga, y si un titular puede tener varios estudiantes. (Parte 19)
+- [x] Titular: se dejó flexible. Puede ser el acudiente o quien paga (se escribe su nombre y correo al darle acceso) y un mismo titular puede tener varios estudiantes. (Parte 19)
 - [ ] Cartera: recibir el formato de Excel de cartera. (Parte 18.3)
 - [ ] Inglés: decidir si el idioma es fijo en inglés o si cada usuario puede elegir entre inglés y español. (Parte 20)
 
@@ -602,9 +602,10 @@ Se envía un mensaje automático **desde el número de la institución** cuando 
 
 ## 19. Portal del titular
 
-- Usuario propio para el titular, con acceso de solo lectura a la cartera y al informe académico de sus estudiantes.
-- Si la mensualidad está pendiente, recibe un recordatorio amable (reutiliza los avisos de la parte 8).
-- **⏳ Pendiente:** si el titular es el acudiente o quien paga, y si puede tener varios estudiantes.
+- En la ficha del estudiante, la sección "Acceso del titular" (admin y secretaria) crea un usuario con el rol **titular**. Por defecto propone los datos del acudiente, pero se puede escribir el de quien paga. Recibe el usuario y la contraseña por correo y queda listo el mensaje para WhatsApp.
+- Si el correo ya es de un titular (por ejemplo, el de un hermano), no se crea otra cuenta: se le agrega el estudiante. Al quitarle el último estudiante, su cuenta se desactiva. No se puede usar el correo de un estudiante o del personal.
+- El titular entra al portal en modo de consulta: en el inicio ve a sus estudiantes con el saldo, el estado de cuenta y el avance; en cada uno, los pagos pendientes y los últimos pagos, el informe académico (niveles, horas, exámenes con nota, próximo examen), las asistencias, las últimas clases y los temas vistos y pendientes. No puede modificar nada.
+- **Recordatorio amable:** con el calendario de cobro de la parte 8, recibe en la plataforma y por correo un aviso cuando se genera la mensualidad, cuando está por vencer y cuando vence, con el nombre del estudiante. Si el titular es el mismo acudiente, no se le duplica el correo. En su inicio también ve un recordatorio de lo pendiente.
 
 ---
 

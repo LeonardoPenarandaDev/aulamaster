@@ -125,6 +125,14 @@ class StudentController extends Controller
             ],
             'documentTypes' => Student::DOCUMENT_TYPES,
             'canImpersonate' => request()->user()->hasRole('admin'),
+            'accountHolders' => $student->accountHolders()->orderBy('name')->get(['users.id', 'users.name', 'users.email', 'users.is_active', 'users.last_login_at'])
+                ->map(fn ($holder) => [
+                    'id' => $holder->id,
+                    'name' => $holder->name,
+                    'email' => $holder->email,
+                    'is_active' => (bool) $holder->is_active,
+                    'last_login_at' => $holder->last_login_at?->format('Y-m-d H:i'),
+                ]),
             'checklist' => app(EvaluateStudentChecklist::class)->handle($student),
             'signedContracts' => $student->contractSignatures()
                 ->where('status', 'firmado')

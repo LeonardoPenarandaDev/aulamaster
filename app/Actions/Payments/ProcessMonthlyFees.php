@@ -2,12 +2,14 @@
 
 namespace App\Actions\Payments;
 
+use App\Actions\Notifications\NotifyAccountHolders;
 use App\Actions\Notifications\NotifyStaff;
 use App\Actions\Notifications\NotifyStudent;
 use App\Models\Enrollment;
 use App\Models\InstitutionSetting;
 use App\Models\Payment;
 use App\Models\User;
+use App\Notifications\AccountHolderPaymentNotification;
 use App\Notifications\LongOverdueAlertNotification;
 use App\Notifications\MonthlyFeeGeneratedNotification;
 use App\Notifications\MonthlyFeeReminderNotification;
@@ -37,6 +39,7 @@ class ProcessMonthlyFees
     public function __construct(
         protected NotifyStudent $notifyStudent,
         protected NotifyStaff $notifyStaff,
+        protected NotifyAccountHolders $notifyAccountHolders,
     ) {}
 
     /**
@@ -94,6 +97,7 @@ class ProcessMonthlyFees
                 ]);
 
                 $this->notifyStudent->handleWithGuardian($enrollment->student, new MonthlyFeeGeneratedNotification($payment));
+                $this->notifyAccountHolders->handle($enrollment->student, new AccountHolderPaymentNotification($payment, 'generada'));
                 $generated++;
             });
 
@@ -114,6 +118,7 @@ class ProcessMonthlyFees
         foreach ($payments as $payment) {
             $payment->update(['reminder_sent_at' => now()]);
             $this->notifyStudent->handleWithGuardian($payment->student, new MonthlyFeeReminderNotification($payment));
+            $this->notifyAccountHolders->handle($payment->student, new AccountHolderPaymentNotification($payment, 'recordatorio'));
         }
 
         return $payments->count();
@@ -143,6 +148,7 @@ class ProcessMonthlyFees
             ]));
 
             $this->notifyStudent->handleWithGuardian($payment->student, new PaymentOverdueNotification($payment));
+            $this->notifyAccountHolders->handle($payment->student, new AccountHolderPaymentNotification($payment, 'vencida'));
             $this->notifyStaff->handle(['cajero', 'secretaria', 'admin'], new StudentOverdueStaffNotification($payment));
         }
 

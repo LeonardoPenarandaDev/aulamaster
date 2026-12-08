@@ -18,8 +18,14 @@ import { computed } from 'vue';
  */
 const page = usePage();
 const isStudent = computed(() => page.props.auth.roles?.includes('estudiante'));
+const isHolder = computed(() => page.props.auth.roles?.includes('titular') && !isStudent.value);
 
-const navigation = computed(() => (isStudent.value
+const holderNavigation = [
+    { label: 'Inicio', icon: 'home', route: 'dashboard', active: ['dashboard', 'holder-students.*'] },
+    { label: 'Mi perfil', icon: 'user', route: 'profile.edit', active: 'profile.*' },
+];
+
+const navigation = computed(() => (isHolder.value ? holderNavigation : isStudent.value
     ? [
         { label: 'Inicio', icon: 'home', route: 'dashboard', active: 'dashboard' },
         { label: 'Calendario', icon: 'calendar', route: 'calendar.index', active: 'calendar.*' },

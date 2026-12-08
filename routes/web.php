@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AbsenceCallTaskController;
 use App\Http\Controllers\AcademicTrackingController;
+use App\Http\Controllers\AccountHolderAccessController;
 use App\Http\Controllers\AnnouncementController;
 use App\Http\Controllers\AppearanceController;
 use App\Http\Controllers\AttendanceController;
@@ -27,6 +28,7 @@ use App\Http\Controllers\EnrollmentWizardController;
 use App\Http\Controllers\EvaluationController;
 use App\Http\Controllers\EvaluationResultController;
 use App\Http\Controllers\ExtensionController;
+use App\Http\Controllers\HolderStudentController;
 use App\Http\Controllers\ImpersonationController;
 use App\Http\Controllers\InstitutionSettingController;
 use App\Http\Controllers\LevelController;
@@ -268,6 +270,16 @@ Route::middleware(['auth', 'verified', 'role:admin|coordinador|cajero|secretaria
     Route::get('observaciones', [StudentObservationController::class, 'index'])->name('student-observations.index');
     Route::post('observaciones', [StudentObservationController::class, 'store'])->name('student-observations.store');
     Route::delete('observaciones/{student_observation}', [StudentObservationController::class, 'destroy'])->name('student-observations.destroy');
+});
+
+// Acceso para titulares (fase 13 del plan de mejoras).
+Route::middleware(['auth', 'verified', 'role:admin|secretaria'])->group(function () {
+    Route::post('students/{student}/titulares', [AccountHolderAccessController::class, 'store'])->name('students.account-holders.store');
+    Route::delete('students/{student}/titulares/{user}', [AccountHolderAccessController::class, 'destroy'])->name('students.account-holders.destroy');
+});
+
+Route::middleware(['auth', 'verified', 'role:titular'])->group(function () {
+    Route::get('titular/estudiantes/{student}', [HolderStudentController::class, 'show'])->name('holder-students.show');
 });
 
 // Mensajes del administrador a estudiantes y teachers (parte 16.1 del plan de mejoras).

@@ -13,7 +13,7 @@ trait InteractsWithRoles
 {
     protected function ensureRolesExist(): void
     {
-        foreach (['admin', 'profesor', 'estudiante', 'coordinador', 'cajero', 'secretaria'] as $role) {
+        foreach (['admin', 'profesor', 'estudiante', 'coordinador', 'cajero', 'secretaria', 'titular'] as $role) {
             Role::findOrCreate($role);
         }
     }
