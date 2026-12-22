@@ -89,7 +89,18 @@ Luego configura desde la plataforma:
   - el correo de quien firma.
 
   Si quedan vacíos, la constancia sale sin esas líneas y el programa toma el nombre del curso. Para comprobar el formato, descarga una constancia de prueba desde Documentos.
-- **Códigos de nivel (fase 15):** en Académico → Niveles, pon en cada nivel el código que usa la programación (E1, E1B, E1V, I2…). Sin esto, "Importar programación" con el "Formato de programación" no encuentra los niveles.
+- **Códigos de nivel (fase 15):** sin estos códigos (E1, E1B, E1V, I2…), "Importar programación" con el "Formato de programación" no encuentra los niveles. Asígnalos con:
+
+  ```bash
+  docker compose exec app php artisan levels:assign-codes
+  ```
+
+  Muestra una tabla con el código actual y el nuevo de cada nivel, y solo guarda si respondes "yes".
+
+  - **Base:** se saca del nombre. Elementary 1 → E1, Elementary 2 → E2, Intermediate (o Intermedio) 1 → I1, Intermediate 2 → I2, Advanced (o Avanzado) → A.
+  - **Sufijo:** V si es virtual (programa Online, o "virtual" en el nombre del curso o del nivel); K si es Kids. Si no es ninguno, la intensidad: Standard sin letra, Semi-Intensivo B, Intensivo C.
+
+  Los niveles marcados "Repetido" o "Sin código" no se tocan: corrígelos a mano en Académico → Niveles. Puedes volver a correr el comando las veces que quieras.
 - **Teachers y aulas:** el importador reconoce a cada teacher por su nombre o su correo, tal como aparecen en el encabezado del Excel. Si no encuentra al teacher, la clase queda sin docente. Para las aulas:
   - las presenciales se asignan en orden por nombre (primera columna = primera aula);
   - las virtuales van a un aula cuyo nombre contenga "virtual". Créala si no existe.
