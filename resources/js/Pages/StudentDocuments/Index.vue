@@ -19,6 +19,7 @@ const page = usePage();
 const form = useForm({
     type: 'constancia',
     enrollment_id: props.enrollments[0]?.id ?? '',
+    addressed_to: '',
     receipt: null,
 });
 
@@ -45,7 +46,7 @@ function submit() {
     form.post(route('student-documents.store'), {
         preserveScroll: true,
         forceFormData: true,
-        onSuccess: () => form.reset('receipt'),
+        onSuccess: () => form.reset('receipt', 'addressed_to'),
     });
 }
 </script>
@@ -86,6 +87,11 @@ function submit() {
                         </select>
                         <p v-if="availableEnrollments.length === 0" class="mt-1 text-xs text-gray-500">{{ $t('El certificado se puede pedir cuando apruebes un nivel.') }}</p>
                         <InputError class="mt-1" :message="form.errors.enrollment_id" />
+                    </div>
+                    <div v-if="form.type === 'constancia'" class="sm:col-span-2">
+                        <label for="addressed_to" class="text-sm font-medium text-gray-700">{{ $t('Dirigida a (opcional)') }}</label>
+                        <input id="addressed_to" v-model="form.addressed_to" type="text" maxlength="255" :class="selectClasses" :placeholder="$t('Ej: A quien corresponda, Banco, Embajada…')" />
+                        <InputError class="mt-1" :message="form.errors.addressed_to" />
                     </div>
                     <div class="sm:col-span-2">
                         <label for="receipt" class="text-sm font-medium text-gray-700">{{ $t('Comprobante de pago (opcional)') }}</label>

@@ -69,8 +69,9 @@ class StudentDocumentController extends Controller
         $validated = $request->validate([
             'type' => ['required', Rule::in(array_keys(DocumentRequest::TYPES))],
             'enrollment_id' => ['required', Rule::exists('enrollments', 'id')->where('student_id', $student->id)->whereNot('status', 'cancelada')],
+            'addressed_to' => ['nullable', 'string', 'max:255'],
             'receipt' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,pdf', 'max:5120'],
-        ], [], ['type' => 'documento', 'enrollment_id' => 'nivel', 'receipt' => 'comprobante de pago']);
+        ], [], ['type' => 'documento', 'enrollment_id' => 'nivel', 'addressed_to' => 'dirigido a', 'receipt' => 'comprobante de pago']);
 
         $enrollment = Enrollment::findOrFail($validated['enrollment_id']);
 
@@ -91,6 +92,7 @@ class StudentDocumentController extends Controller
         $documentRequest = $student->documentRequests()->create([
             'enrollment_id' => $enrollment->id,
             'type' => $validated['type'],
+            'addressed_to' => $validated['type'] === 'constancia' ? ($validated['addressed_to'] ?? null) : null,
             'status' => 'solicitado',
             'receipt_path' => $request->file('receipt')?->store('document-requests/receipts', 'local'),
         ]);
@@ -105,7 +107,7 @@ class StudentDocumentController extends Controller
         Gate::authorize('download', $documentRequest);
         abort_unless($documentRequest->enrollment, 404);
 
-        return $renderDocument->download($documentRequest->type, $documentRequest->enrollment);
+        return $renderDocument->download($documentRequest->type, $documentRequest->enrollment, $documentRequest->addressed_to);
     }
 
     public function receipt(DocumentRequest $documentRequest): StreamedResponse

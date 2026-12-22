@@ -36,6 +36,7 @@ class DocumentRequestController extends Controller
                 ->through(fn (DocumentRequest $documentRequest) => [
                     'id' => $documentRequest->id,
                     'type' => $documentRequest->type,
+                    'addressed_to' => $documentRequest->addressed_to,
                     'status' => $documentRequest->status,
                     'student' => $documentRequest->student->only(['id', 'code', 'name']),
                     'level' => $documentRequest->enrollment?->level?->name,

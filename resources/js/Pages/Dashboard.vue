@@ -62,7 +62,7 @@ function money(value) {
                 <!-- Dashboard administrativo -->
                 <template v-if="stats">
                     <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                        <div class="rounded-2xl border border-emerald-100 bg-gradient-to-br from-emerald-50 to-white p-5 sm:col-span-2 lg:col-span-1">
+                        <div class="rounded-2xl border border-emerald-100 bg-gradient-to-br from-emerald-50 to-white p-5 dark:from-emerald-500/15 dark:to-zinc-900 sm:col-span-2 lg:col-span-1">
                             <div class="flex items-center gap-4">
                                 <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-emerald-100 text-emerald-700">
                                     <Icon name="coins" class="h-6 w-6" />

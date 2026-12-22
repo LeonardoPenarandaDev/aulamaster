@@ -19,8 +19,13 @@ const form = useForm({
     address: props.settings.address,
     phone: props.settings.phone,
     email: props.settings.email,
+    letterhead_text: props.settings.letterhead_text ?? '',
+    city: props.settings.city,
+    website: props.settings.website,
+    academic_program_name: props.settings.academic_program_name,
     signer_name: props.settings.signer_name,
     signer_title: props.settings.signer_title,
+    signer_email: props.settings.signer_email,
     payment_due_day: props.settings.payment_due_day ?? 5,
     late_fee_percentage: props.settings.late_fee_percentage ?? 0,
     payment_reminder_days: props.settings.payment_reminder_days ?? 2,
@@ -126,6 +131,33 @@ function submit() {
                             <InputError class="mt-2" :message="form.errors.email" />
                         </div>
 
+                        <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
+                            <div>
+                                <InputLabel for="website" value="Sitio web" />
+                                <TextInput id="website" type="text" v-model="form.website" class="mt-1 block w-full" placeholder="Ej: www.institucion.edu.co" />
+                                <InputError class="mt-2" :message="form.errors.website" />
+                            </div>
+                            <div>
+                                <InputLabel for="city" value="Ciudad de expedición de las constancias" />
+                                <TextInput id="city" type="text" v-model="form.city" class="mt-1 block w-full" placeholder="Ej: San José de Cúcuta" />
+                                <InputError class="mt-2" :message="form.errors.city" />
+                            </div>
+                        </div>
+
+                        <div>
+                            <InputLabel for="academic_program_name" value="Programa académico (constancias)" />
+                            <TextInput id="academic_program_name" type="text" v-model="form.academic_program_name" class="mt-1 block w-full" placeholder="Ej: Formación académica en inglés" />
+                            <p class="mt-1 text-xs text-gray-500">Si se deja vacío se usa el nombre del curso.</p>
+                            <InputError class="mt-2" :message="form.errors.academic_program_name" />
+                        </div>
+
+                        <div>
+                            <InputLabel for="letterhead_text" value="Encabezado legal de las constancias" />
+                            <textarea id="letterhead_text" v-model="form.letterhead_text" rows="3" :class="textareaClasses" placeholder="Licencia 1796 del 12 de septiembre de 2013.&#10;Institución para el trabajo y el desarrollo humano." />
+                            <p class="mt-1 text-xs text-gray-500">Una línea por renglón; va centrado debajo del nombre de la institución.</p>
+                            <InputError class="mt-2" :message="form.errors.letterhead_text" />
+                        </div>
+
                         <div class="grid grid-cols-1 gap-6 border-t border-gray-100 pt-6 sm:grid-cols-2">
                             <div>
                                 <InputLabel for="signer_name" value="Nombre de quien firma" />
@@ -136,6 +168,11 @@ function submit() {
                                 <InputLabel for="signer_title" value="Cargo de quien firma" />
                                 <TextInput id="signer_title" type="text" v-model="form.signer_title" class="mt-1 block w-full" placeholder="Ej: Directora académica" />
                                 <InputError class="mt-2" :message="form.errors.signer_title" />
+                            </div>
+                            <div class="sm:col-span-2">
+                                <InputLabel for="signer_email" value="Correo de quien firma" />
+                                <TextInput id="signer_email" type="email" v-model="form.signer_email" class="mt-1 block w-full" placeholder="Si se deja vacío se usa el correo de la institución" />
+                                <InputError class="mt-2" :message="form.errors.signer_email" />
                             </div>
                         </div>
 

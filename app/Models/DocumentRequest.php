@@ -17,6 +17,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
     'student_id',
     'enrollment_id',
     'type',
+    'addressed_to',
     'status',
     'receipt_path',
     'payment_id',

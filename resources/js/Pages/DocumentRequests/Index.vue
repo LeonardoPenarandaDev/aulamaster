@@ -100,6 +100,7 @@ function money(value) {
                                 <div>
                                     <p class="font-semibold text-gray-900">{{ item.student.name }} <span class="font-normal text-gray-400">· {{ item.student.code }}</span></p>
                                     <p class="text-gray-600">{{ types[item.type] }}<template v-if="item.level"> · {{ item.level }}</template></p>
+                                    <p v-if="item.addressed_to" class="text-xs text-gray-500">Dirigida a: {{ item.addressed_to }}</p>
                                     <p class="text-xs text-gray-500">
                                         Solicitada el {{ item.requested_at }}
                                         <template v-if="item.reviewed_at"> · Revisada el {{ item.reviewed_at }} por {{ item.reviewed_by }}</template>

@@ -2,9 +2,12 @@
 
 namespace Tests\Feature;
 
+use App\Models\ClassBooking;
+use App\Models\ClassSession;
 use App\Models\DocumentRequest;
 use App\Models\Enrollment;
 use App\Models\InstitutionSetting;
+use App\Models\Level;
 use App\Models\Payment;
 use App\Models\Student;
 use App\Models\User;
@@ -12,8 +15,10 @@ use App\Notifications\DocumentRequestedNotification;
 use App\Notifications\DocumentRequestReviewedNotification;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\View;
 use Inertia\Testing\AssertableInertia;
 use Tests\Concerns\InteractsWithRoles;
 use Tests\TestCase;
@@ -95,6 +100,54 @@ class DocumentRequestTest extends TestCase
         $this->assertDatabaseHas('audit_logs', ['module' => 'certificados', 'action' => 'emitido', 'auditable_id' => $this->enrollment->id]);
 
         $this->actingAs($cajero)->post(route('document-requests.approve', $documentRequest), ['amount' => 1000])->assertForbidden();
+    }
+
+    public function test_study_certificate_follows_the_institution_letter_format(): void
+    {
+        $this->travelTo(Carbon::parse('2026-11-27 10:00'));
+        InstitutionSetting::current()->update([
+            'name' => 'Active English Institute',
+            'city' => 'San José de Cúcuta',
+            'academic_program_name' => 'Formación académica en inglés',
+            'letterhead_text' => "Licencia 1796 del 12 de septiembre de 2013.\nInstitución para el trabajo y el desarrollo humano.",
+        ]);
+        $level = $this->enrollment->level;
+        $advanced = Level::factory()->create(['course_id' => $level->course_id, 'name' => 'Avanzado', 'class_group' => 'Avanzado']);
+        $level->update(['name' => 'Intermedio 1', 'class_group' => 'Intermedio', 'next_level_id' => $advanced->id]);
+        Level::recalculatePositions($level->course_id);
+        $session = ClassSession::factory()->create(['level_id' => $level->id, 'modality' => 'virtual', 'start_time' => '19:00', 'end_time' => '21:00']);
+        ClassBooking::factory()->create(['class_session_id' => $session->id, 'enrollment_id' => $this->enrollment->id]);
+
+        $this->actingAs($this->studentUser)
+            ->post(route('student-documents.store'), [
+                'type' => 'constancia',
+                'enrollment_id' => $this->enrollment->id,
+                'addressed_to' => 'Banco de Bogotá',
+            ])
+            ->assertSessionHasNoErrors();
+
+        $documentRequest = DocumentRequest::query()->sole();
+        $this->assertSame('Banco de Bogotá', $documentRequest->addressed_to);
+        $documentRequest->update(['status' => 'validado']);
+
+        $data = null;
+        View::composer('certificates.constancia', function ($view) use (&$data) {
+            $data = $view->getData();
+        });
+
+        $this->actingAs($this->studentUser)->get(route('document-requests.download', $documentRequest))->assertOk();
+
+        $this->assertNotNull($data);
+        $html = view('certificates.constancia', $data)->render();
+        $this->assertStringContainsString('HACE CONSTAR QUE:', $html);
+        $this->assertStringContainsString('Licencia 1796 del 12 de septiembre de 2013.', $html);
+        $this->assertStringContainsString('FORMACIÓN ACADÉMICA EN INGLÉS', $html);
+        $this->assertStringContainsString('Intermedio y Avanzado', $html);
+        $this->assertStringContainsString('<td>Virtual</td>', $html);
+        $this->assertStringContainsString('<td>Nocturna</td>', $html);
+        $this->assertStringContainsString('en la ciudad de San José de Cúcuta', $html);
+        $this->assertStringContainsString('a los 27 días del mes de noviembre del año 2026', $html);
+        $this->assertStringContainsString('Banco de Bogotá', $html);
     }
 
     public function test_free_documents_are_validated_without_registering_a_payment(): void
