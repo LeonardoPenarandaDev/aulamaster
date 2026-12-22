@@ -12,6 +12,7 @@ const props = defineProps({
     classSession: Object,
     levels: Array,
     topics: { type: Array, default: () => [] },
+    skills: { type: Object, default: () => ({}) },
     teachers: Array,
     classrooms: Array,
 });
@@ -19,6 +20,7 @@ const props = defineProps({
 const form = useForm({
     level_id: props.classSession.level_id,
     level_topic_id: props.classSession.level_topic_id ?? null,
+    skill: props.classSession.skill ?? null,
     teacher_id: props.classSession.teacher_id,
     classroom_id: props.classSession.classroom_id,
     modality: props.classSession.modality ?? 'presencial',
@@ -110,6 +112,15 @@ function submit() {
                                 Este nivel todavía no tiene temas. Agrégalos en el módulo Temas (menú Académico).
                             </p>
                             <InputError class="mt-2" :message="form.errors.level_topic_id" />
+                        </div>
+
+                        <div>
+                            <InputLabel for="skill" value="Habilidad que se trabaja" />
+                            <select id="skill" v-model="form.skill" class="mt-1 block w-full rounded-xl border-slate-200 text-sm shadow-sm shadow-slate-100 focus:border-indigo-500 focus:ring-indigo-500">
+                                <option :value="null">Sin definir</option>
+                                <option v-for="(label, key) in skills" :key="key" :value="key">{{ label }}</option>
+                            </select>
+                            <InputError class="mt-2" :message="form.errors.skill" />
                         </div>
 
                         <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">

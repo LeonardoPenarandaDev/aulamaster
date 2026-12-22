@@ -47,6 +47,7 @@ const navigation = computed(() => [
         show: has('admin', 'coordinador'),
         items: [
             { label: 'Calendario', icon: 'calendar', route: 'calendar.index', active: ['calendar.*'], show: true },
+            { label: 'Programación', icon: 'calendar', route: 'programming.index', active: ['programming.*'], show: true },
             { label: 'Clases (lista)', icon: 'clipboard', route: 'class-sessions.index', active: ['class-sessions.*', 'class-schedules.*'], show: true },
             { label: 'Cursos', icon: 'book', route: 'courses.index', active: ['courses.*'], show: true },
             { label: 'Niveles', icon: 'chart', route: 'levels.index', active: ['levels.*'], show: true },

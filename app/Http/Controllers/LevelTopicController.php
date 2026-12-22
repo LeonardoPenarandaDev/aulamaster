@@ -12,11 +12,15 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
+use Maatwebsite\Excel\Concerns\Import;
+use Maatwebsite\Excel\Concerns\WithMultipleSheets;
 use Maatwebsite\Excel\Facades\Excel;
+use PhpOffice\PhpSpreadsheet\IOFactory;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
@@ -40,12 +44,13 @@ class LevelTopicController extends Controller
         $topics = LevelTopic::query()
             ->orderBy('position')
             ->orderBy('id')
-            ->get(['id', 'course_id', 'class_group', 'name', 'skills', 'teacher_notes', 'position'])
+            ->get(['id', 'course_id', 'class_group', 'name', 'skills', 'teacher_notes', 'position', ...array_keys(LevelTopic::SYLLABUS_FIELDS)])
             ->map(fn (LevelTopic $topic) => [
                 'id' => $topic->id,
                 'name' => $topic->name,
                 'skills' => $topic->skills ?? [],
                 'teacher_notes' => $topic->teacher_notes,
+                'syllabus' => $topic->syllabus(),
                 'group_key' => $this->groupKey($topic->course_id, $topic->class_group),
                 'sessions_count' => (int) ($sessionCounts[$topic->id] ?? 0),
             ]);
@@ -53,6 +58,7 @@ class LevelTopicController extends Controller
         return Inertia::render('LevelTopics/Index', [
             'groups' => $groups->values(),
             'skills' => LevelTopic::SKILLS,
+            'syllabusFields' => LevelTopic::SYLLABUS_FIELDS,
             'topics' => $topics->values(),
             'importColumns' => LevelTopicsImport::COLUMNS,
             'filters' => ['group' => $request->query('group')],
@@ -72,6 +78,7 @@ class LevelTopicController extends Controller
             'name' => trim($validated['name']),
             'skills' => $validated['skills'] ?? [],
             'teacher_notes' => $validated['teacher_notes'] ?? null,
+            ...$this->syllabusData($validated),
             'position' => $this->nextPosition($courseId, $classGroup),
         ]);
 
@@ -90,8 +97,8 @@ class LevelTopicController extends Controller
             $output = fopen('php://output', 'w');
             fwrite($output, 'ï»¿');
             fputcsv($output, LevelTopicsImport::COLUMNS);
-            fputcsv($output, ['Verb to be', 'Listening, Speaking', 'Empezar con un video corto']);
-            fputcsv($output, ['Present simple', 'Reading, Writing', '']);
+            fputcsv($output, ['Verb to be', 'Listening, Speaking', 'Empezar con un video corto', 'Introduce yourself and other people', 'Countries and nationalities', 'Verb to be: affirmative, negative, questions', '- Dialogue: meeting new people', '- Roleplay: introduce a classmate', '', '']);
+            fputcsv($output, ['Present simple', 'Reading, Writing', '', 'Express daily activities', 'Action verbs', 'Auxiliaries do - does', '', '', '- Story: a day in my life', '- Write your daily routine']);
             fclose($output);
         }, 'parrilla_temas.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);
     }
@@ -105,10 +112,40 @@ class LevelTopicController extends Controller
         [$courseId, $classGroup] = $this->resolveGroup($request->validated('group_key'));
         $import = new LevelTopicsImport($courseId, $classGroup);
 
-        DB::transaction(fn () => Excel::import($import, $request->file('file')));
+        $file = $request->file('file');
+        $sheet = $this->syllabusSheetName($file->getRealPath(), $file->getClientOriginalExtension());
+
+        DB::transaction(fn () => Excel::import($sheet === null ? $import : new class($sheet, $import) implements Import, WithMultipleSheets
+        {
+            public function __construct(private string $sheet, private LevelTopicsImport $import) {}
+
+            public function sheets(): array
+            {
+                return [$this->sheet => $this->import];
+            }
+        }, $file));
 
         return to_route('level-topics.index', ['group' => $request->validated('group_key')])
             ->with('success', "Se cargaron {$import->createdCount} temas.");
+    }
+
+    /**
+     * En un libro de Excel con varias hojas (como el formato de programación
+     * de la institución) se lee la hoja de la malla; si no hay, la primera.
+     */
+    private function syllabusSheetName(string $path, string $extension): ?string
+    {
+        if (! in_array(Str::lower($extension), ['xlsx', 'xls'], true)) {
+            return null;
+        }
+
+        $names = IOFactory::createReaderForFile($path)->listWorksheetNames($path);
+
+        if (count($names) < 2) {
+            return null;
+        }
+
+        return collect($names)->first(fn (string $name) => Str::contains(Str::lower($name), 'malla')) ?? $names[0];
     }
 
     /**
@@ -133,6 +170,7 @@ class LevelTopicController extends Controller
             'name' => trim($validated['name']),
             'skills' => $validated['skills'] ?? [],
             'teacher_notes' => $validated['teacher_notes'] ?? null,
+            ...$this->syllabusData($validated),
             ...($changesGroup ? [
                 'course_id' => $courseId,
                 'class_group' => $classGroup,
@@ -193,7 +231,7 @@ class LevelTopicController extends Controller
     }
 
     /**
-     * @return array{name: string, group_key: string, skills?: list<string>, teacher_notes?: string|null}
+     * @return array<string, mixed>
      */
     private function validateTopic(Request $request): array
     {
@@ -203,7 +241,27 @@ class LevelTopicController extends Controller
             'skills' => ['nullable', 'array'],
             'skills.*' => ['string', 'distinct', Rule::in(array_keys(LevelTopic::SKILLS))],
             'teacher_notes' => ['nullable', 'string', 'max:2000'],
-        ], [], ['name' => 'tema', 'group_key' => 'nivel', 'skills' => 'habilidades', 'teacher_notes' => 'observaciones']);
+            ...collect(LevelTopic::SYLLABUS_FIELDS)->mapWithKeys(fn (string $label, string $field) => [$field => ['nullable', 'string', 'max:5000']])->all(),
+        ], [], [
+            'name' => 'tema',
+            'group_key' => 'nivel',
+            'skills' => 'habilidades',
+            'teacher_notes' => 'observaciones',
+            ...array_map(fn (string $label) => Str::lower($label), LevelTopic::SYLLABUS_FIELDS),
+        ]);
+    }
+
+    /**
+     * Campos de la malla del tema, vacíos como null.
+     *
+     * @param  array<string, mixed>  $validated
+     * @return array<string, string|null>
+     */
+    private function syllabusData(array $validated): array
+    {
+        return collect(LevelTopic::SYLLABUS_FIELDS)
+            ->mapWithKeys(fn (string $label, string $field) => [$field => filled($validated[$field] ?? null) ? trim($validated[$field]) : null])
+            ->all();
     }
 
     /**

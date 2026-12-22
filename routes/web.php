@@ -42,6 +42,7 @@ use App\Http\Controllers\PortalAccessController;
 use App\Http\Controllers\PortfolioController;
 use App\Http\Controllers\PrivacyConsentController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\ProgrammingController;
 use App\Http\Controllers\PromotionController;
 use App\Http\Controllers\RecoveryController;
 use App\Http\Controllers\RecoverySettingController;
@@ -157,6 +158,7 @@ Route::middleware(['auth', 'verified', 'role:admin|coordinador'])->group(functio
     Route::post('class-sessions/import', [ClassSessionImportController::class, 'store'])->name('class-sessions.import.store');
     Route::get('class-sessions/import/{token}/errors', [ClassSessionImportController::class, 'errors'])->name('class-sessions.import.errors');
     Route::resource('class-sessions', ClassSessionController::class)->except('show');
+    Route::get('programacion', [ProgrammingController::class, 'index'])->name('programming.index');
     Route::resource('class-schedules', ClassScheduleController::class)->only(['index', 'create', 'store', 'destroy']);
 });
 

@@ -72,6 +72,7 @@ class ClassSessionController extends Controller
         return Inertia::render('ClassSessions/Create', [
             'levels' => Level::query()->orderBy('name')->get(['id', 'name', 'course_id', 'class_group']),
             'topics' => $this->topicOptions(),
+            'skills' => ClassSession::skillOptions(),
             'teachers' => $this->teacherOptions(),
             'classrooms' => Classroom::query()->orderBy('name')->get(['id', 'name']),
         ]);
@@ -115,6 +116,7 @@ class ClassSessionController extends Controller
             ],
             'levels' => Level::query()->orderBy('name')->get(['id', 'name', 'course_id', 'class_group']),
             'topics' => $this->topicOptions(),
+            'skills' => ClassSession::skillOptions(),
             'teachers' => $this->teacherOptions(),
             'classrooms' => Classroom::query()->orderBy('name')->get(['id', 'name']),
         ]);

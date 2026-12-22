@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Actions\Notifications\NotifyTeacher;
 use App\Actions\Scheduling\ParseClassSessionImport;
+use App\Actions\Scheduling\ParseProgrammingGridImport;
 use App\Exports\ClassSessionsTemplateExport;
 use App\Models\ClassSession;
 use App\Models\Teacher;
@@ -15,6 +16,7 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 use Maatwebsite\Excel\Concerns\Import;
@@ -58,7 +60,7 @@ class ClassSessionImportController extends Controller
     /**
      * Parse the file and show the preview. Nada se guarda hasta confirmar.
      */
-    public function preview(Request $request, ParseClassSessionImport $parse): Response|RedirectResponse
+    public function preview(Request $request, ParseClassSessionImport $parse, ParseProgrammingGridImport $parseGrid): Response|RedirectResponse
     {
         Gate::authorize('create', ClassSession::class);
 
@@ -66,17 +68,25 @@ class ClassSessionImportController extends Controller
             'file' => ['required', 'file', 'mimes:csv,txt,xlsx,xls', 'max:2048'],
             'week' => ['required', 'date'],
             'repeat_weeks' => ['required', 'integer', 'min:1', 'max:12'],
-        ], [], ['file' => 'archivo', 'week' => 'semana', 'repeat_weeks' => 'semanas']);
-
-        $sheets = Excel::toCollection(new class implements Import, WithHeadingRow {}, $request->file('file'));
-        $rows = $sheets->first() ?? collect();
-
-        if ($rows->count() > ParseClassSessionImport::MAX_ROWS) {
-            return back()->withErrors(['file' => 'El archivo supera el máximo de '.ParseClassSessionImport::MAX_ROWS.' filas.']);
-        }
+            'format' => ['nullable', Rule::in(['plantilla', 'programacion'])],
+        ], [], ['file' => 'archivo', 'week' => 'semana', 'repeat_weeks' => 'semanas', 'format' => 'formato']);
 
         $weekStart = Carbon::parse($validated['week'])->startOfWeek(Carbon::MONDAY);
-        $parsed = $parse->handle($rows, $weekStart, (int) $validated['repeat_weeks']);
+
+        if (($validated['format'] ?? 'plantilla') === 'programacion') {
+            // El formato de programación de la institución trae cada día con su fecha: una sola semana.
+            $validated['repeat_weeks'] = 1;
+            $parsed = $parseGrid->handle($request->file('file')->getRealPath(), $weekStart);
+        } else {
+            $sheets = Excel::toCollection(new class implements Import, WithHeadingRow {}, $request->file('file'));
+            $rows = $sheets->first() ?? collect();
+
+            if ($rows->count() > ParseClassSessionImport::MAX_ROWS) {
+                return back()->withErrors(['file' => 'El archivo supera el máximo de '.ParseClassSessionImport::MAX_ROWS.' filas.']);
+            }
+
+            $parsed = $parse->handle($rows, $weekStart, (int) $validated['repeat_weeks']);
+        }
 
         if ($parsed === []) {
             return back()->withErrors(['file' => 'El archivo no tiene clases.']);
@@ -123,7 +133,7 @@ class ClassSessionImportController extends Controller
 
                 foreach ($row['dates'] as $date) {
                     $created->push(ClassSession::create([
-                        ...collect($row['data'])->only(['level_id', 'level_topic_id', 'classroom_id', 'teacher_id', 'modality', 'meeting_url', 'notes', 'start_time', 'end_time'])->all(),
+                        ...collect($row['data'])->only(['level_id', 'level_topic_id', 'skill', 'classroom_id', 'teacher_id', 'modality', 'meeting_url', 'notes', 'start_time', 'end_time'])->all(),
                         'date' => $date,
                         'status' => 'programada',
                     ]));

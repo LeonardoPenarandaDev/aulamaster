@@ -14,6 +14,7 @@ use Illuminate\Support\Carbon;
     'class_schedule_id',
     'level_id',
     'level_topic_id',
+    'skill',
     'teacher_id',
     'classroom_id',
     'modality',
@@ -28,6 +29,51 @@ class ClassSession extends Model
 {
     /** @use HasFactory<ClassSessionFactory> */
     use HasFactory;
+
+    /**
+     * Habilidad que se trabaja en la clase, con el color de la leyenda del
+     * formato de programación de la institución.
+     *
+     * @var array<string, array{label: string, color: string}>
+     */
+    public const SKILLS = [
+        'listening' => ['label' => 'Listening', 'color' => '#FFCCFF'],
+        'speaking' => ['label' => 'Speaking', 'color' => '#FFCC99'],
+        'reading' => ['label' => 'Reading', 'color' => '#33CCFF'],
+        'writing' => ['label' => 'Writing', 'color' => '#92D050'],
+        'conversacional' => ['label' => 'Conversacional', 'color' => '#FFFF00'],
+        'vocabulario' => ['label' => 'Vocabulario', 'color' => '#FFC000'],
+    ];
+
+    /**
+     * Nombres de la habilidad que se aceptan al importar (inglés o español,
+     * completos o abreviados como en la programación: "W", "R", "SPEAK"…).
+     *
+     * @var array<string, string>
+     */
+    public const SKILL_ALIASES = [
+        'listening' => 'listening', 'l' => 'listening', 'escucha' => 'listening',
+        'speaking' => 'speaking', 'speak' => 'speaking', 's' => 'speaking', 'habla' => 'speaking',
+        'reading' => 'reading', 'r' => 'reading', 'lectura' => 'reading',
+        'writing' => 'writing', 'w' => 'writing', 'escritura' => 'writing',
+        'conversacional' => 'conversacional', 'conversational' => 'conversacional', 'conversation' => 'conversacional', 'c' => 'conversacional',
+        'vocabulario' => 'vocabulario', 'vocabulary' => 'vocabulario', 'v' => 'vocabulario',
+    ];
+
+    /**
+     * @return array<string, string>
+     */
+    public static function skillOptions(): array
+    {
+        return array_map(fn (array $skill) => $skill['label'], self::SKILLS);
+    }
+
+    public static function skillFromText(?string $text): ?string
+    {
+        $key = strtolower(trim((string) preg_replace('/[^a-zA-Z]/', '', (string) $text)));
+
+        return self::SKILL_ALIASES[$key] ?? null;
+    }
 
     protected function casts(): array
     {

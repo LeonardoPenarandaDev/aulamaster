@@ -119,6 +119,11 @@ Las fases 8 a 14 salen de la revisión de la plataforma hecha por la institució
 
 - [x] Portales de estudiantes y teachers en inglés. (Parte 20)
 
+### Fase 15: formato de programación de la institución
+
+- [x] Constancia de estudio con el formato membretado de la institución. (Parte 15.4)
+- [x] Habilidad de cada clase, vista de programación del día por aula y por teacher, malla de los temas e importación del «ARCHIVO UNIFICADO PARA PROGRAMACIÓN». (Parte 21)
+
 ### Fuera del desarrollo
 
 - [ ] Video con instrucciones de uso de la plataforma (T. Juan y Mr. Andrés). Conviene grabarlo cuando terminen las fases 8 y 9, para que no quede desactualizado.
@@ -139,17 +144,18 @@ Marca cada punto cuando quede decidido. Las preguntas de producto o legales debe
 - [ ] WhatsApp: confirmar con Meta la coexistencia del número actual con la API o elegir otro número, y definir quién administrará Meta Business. (Parte 13)
 - [ ] Programas: se implementó como un campo "Programa" en cada curso (Kids, Online, Joven y Adulto). Confirmar que así sirve y asignarlo a los cursos existentes. (Partes 14.2 y 18.3)
 - [ ] Dashboard de Cartera: recibir el Excel que se usa hoy para ajustar columnas o agrupaciones que falten. (Parte 18.3)
-- [ ] Parrilla de temas: recibir un ejemplo del archivo que se va a cargar. (Parte 14.2)
+- [x] Parrilla de temas: se recibió la hoja MALLA del «ARCHIVO UNIFICADO PARA PROGRAMACIÓN» y el importador la acepta. (Partes 14.2 y 21)
 - [ ] Aviso de fotos y videos: confirmar si el estudiante sí firmó la autorización (error) o si se quiere cambiar el texto o quitar el aviso. (Parte 14.4)
 - [ ] Perfil del estudiante: decidir si el cambio de nombre y correo se aplica de inmediato o queda para aprobación de la secretaría. (Parte 14.5)
 - [ ] Políticas: aclarar qué significa "activar las políticas" y recibir los textos de cookies y Habeas Data. (Parte 15.1)
-- [ ] Constancias y certificados: recibir los formatos y definir quién valida el pago. (Parte 15.4)
+- [ ] Constancias y certificados: se recibió el formato de la constancia y ya se aplicó; falta el del certificado y definir quién valida el pago. (Parte 15.4)
 - [ ] Resultados de exámenes: aclarar si "notificación al website" es un aviso dentro de la plataforma, un correo o un WhatsApp. (Parte 16.2)
 - [ ] Inasistencias: confirmar si Ms. Angely tendrá un usuario propio y con qué rol. (Parte 16.3)
 - [ ] Asistencia: definir con los teachers el formato que quieren ver. (Parte 17.1)
 - [x] Titular: se dejó flexible. Puede ser el acudiente o quien paga (se escribe su nombre y correo al darle acceso) y un mismo titular puede tener varios estudiantes. (Parte 19)
 - [ ] Cartera: recibir el formato de Excel de cartera. (Parte 18.3)
 - [x] Inglés: inglés por defecto y cada usuario del portal puede cambiar a español desde su menú o su perfil. Confirmar que así sirve. (Parte 20)
+- [ ] Programación: asignar a cada nivel el código que usa la programación (E1, E1B, E1V, I2…) y confirmar cómo se programan las clases combinadas («I1 - I2»), que hoy se rechazan al importar. (Parte 21)
 - [ ] Inglés: decidir si también se traducen los correos y notificaciones, y los PDF (contratos, constancias y certificados), que hoy siguen en español. (Parte 20)
 
 ---
@@ -619,3 +625,17 @@ Se envía un mensaje automático **desde el número de la institución** cuando 
 - Los textos están en `lang/en.json`, con el texto en español como clave: para corregir o agregar una traducción basta editar ese archivo. Si falta una traducción, se muestra el texto en español.
 - También se traducen los mensajes de confirmación y de error que ve el portal (reservas, solicitudes de documentos, material, planeación).
 - Siguen en español: los correos y notificaciones, los PDF (contratos, constancias y certificados) y las pantallas públicas (inicio de sesión, políticas, firma a distancia).
+
+---
+
+# Fase 15: formato de programación de la institución
+
+## 21. Programación en el formato de la institución
+
+Basado en el «ARCHIVO UNIFICADO PARA PROGRAMACIÓN» (hojas PROGRAMACIÓN TEACHER y MALLA).
+
+- **Habilidad de la clase:** cada clase puede tener la habilidad que se trabaja (Listening, Speaking, Reading, Writing, Conversacional o Vocabulario), con los colores de la leyenda del formato. Se elige al crear o editar la clase y se puede importar (columna `habilidad` de la plantilla).
+- **Académico → Programación:** la programación de un día como en el Excel. «Por aula»: bloques Presencial y Virtual, filas por jornada (mañana, tarde y noche) y una columna por aula. «Por teacher»: una fila por hora y una columna por teacher, para ver huecos y cruces. Cada clase se muestra como **E1: 9(1)**: código del nivel, número del tema en la malla y cuántas veces se ha dictado ese tema en el nivel (contando esa clase), con la habilidad y su color.
+- **Malla del tema:** cada tema tiene, además de las habilidades y observaciones, objetivos de la unidad, vocabulario, gramática y actividades de listening, speaking, reading y writing. El teacher la ve en su inicio, en cada clase de hoy. «Cargar parrilla» acepta la hoja MALLA: las filas de una misma unidad (1(1) a 1(4)) quedan como un solo tema y las habilidades se toman de las columnas con actividades.
+- **Importar la programación:** en «Importar programación» se elige «Formato de programación» y se sube el Excel. Se lee la grilla de teachers de cada día (rótulo del día, teachers arriba y horas de 8 a 8 a la izquierda); cada celda es una clase de una hora. Si la celda apunta con una fórmula a la cuadrícula de aulas (=N19), de ahí salen el aula (en orden por nombre), la modalidad y la habilidad; si no, los códigos que terminan en V son virtuales. Los teachers se reconocen por su nombre o correo; si no, la clase queda sin docente. La vista previa, los choques y la confirmación son los mismos de la plantilla.
+- Para que la importación funcione, el **código de cada nivel** debe ser el de la programación (E1, E1B, E1V, I2…). Las clases combinadas («I1 - I2») se marcan como error porque en la plataforma cada clase es de un solo nivel.

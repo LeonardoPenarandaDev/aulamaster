@@ -14,7 +14,21 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * Tema de un nivel global (curso + grupo de clases), compartido por todas
  * sus intensidades.
  */
-#[Fillable(['course_id', 'class_group', 'name', 'skills', 'teacher_notes', 'position'])]
+#[Fillable([
+    'course_id',
+    'class_group',
+    'name',
+    'skills',
+    'teacher_notes',
+    'unit_goals',
+    'vocabulary',
+    'grammar',
+    'listening_activities',
+    'speaking_activities',
+    'reading_activities',
+    'writing_activities',
+    'position',
+])]
 class LevelTopic extends Model
 {
     /** @use HasFactory<LevelTopicFactory> */
@@ -31,6 +45,30 @@ class LevelTopic extends Model
         'reading' => 'Reading',
         'writing' => 'Writing',
     ];
+
+    /**
+     * Columnas de la malla del tema (hoja "MALLA" del formato de
+     * programación), con su nombre en pantalla.
+     *
+     * @var array<string, string>
+     */
+    public const SYLLABUS_FIELDS = [
+        'unit_goals' => 'Objetivos de la unidad',
+        'vocabulary' => 'Vocabulario',
+        'grammar' => 'Gramática',
+        'listening_activities' => 'Listening',
+        'speaking_activities' => 'Speaking',
+        'reading_activities' => 'Reading',
+        'writing_activities' => 'Writing',
+    ];
+
+    /**
+     * @return array<string, string|null>
+     */
+    public function syllabus(): array
+    {
+        return collect(array_keys(self::SYLLABUS_FIELDS))->mapWithKeys(fn (string $field) => [$field => $this->{$field}])->all();
+    }
 
     protected function casts(): array
     {

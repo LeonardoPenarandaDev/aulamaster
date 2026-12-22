@@ -30,6 +30,7 @@ class StoreClassSessionRequest extends FormRequest
         return [
             'level_id' => ['required', 'exists:levels,id'],
             'level_topic_id' => ['nullable', 'integer', 'exists:level_topics,id', new TopicBelongsToLevel($this->input('level_id'))],
+            'skill' => ['nullable', Rule::in(array_keys(ClassSession::SKILLS))],
             'teacher_id' => ['required', 'exists:teachers,id'],
             'classroom_id' => ['required', 'exists:classrooms,id'],
             'modality' => ['sometimes', Rule::in(['presencial', 'virtual'])],

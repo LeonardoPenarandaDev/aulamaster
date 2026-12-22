@@ -9,6 +9,17 @@ import { useTranslations } from '@/i18n';
 import { Head, Link, router, usePage } from '@inertiajs/vue3';
 import { computed, reactive } from 'vue';
 
+// Columnas de la malla del tema (LevelTopic::SYLLABUS_FIELDS).
+const syllabusLabels = {
+    unit_goals: 'Objetivos de la unidad',
+    vocabulary: 'Vocabulario',
+    grammar: 'Gramática',
+    listening_activities: 'Listening',
+    speaking_activities: 'Speaking',
+    reading_activities: 'Reading',
+    writing_activities: 'Writing',
+};
+
 /**
  * Inicio del docente (parte 9 del plan de mejoras): las clases de hoy con
  * accesos directos a tomar asistencia, subir material y poner el enlace
@@ -67,6 +78,7 @@ function shortDate(value) {
                                     📘 {{ session.topic }}
                                     <SkillBadges :skills="session.topic_skills" class="ml-1" />
                                 </p>
+                                <p v-if="session.skill" class="text-sm text-gray-700">🎯 {{ $t('Habilidad de la clase: :skill', { skill: session.skill }) }}</p>
                                 <p class="text-sm text-gray-600">
                                     {{ session.start_time }} – {{ session.end_time }} ·
                                     {{ session.modality === 'virtual' ? $t('Virtual') : session.classroom }} ·
@@ -80,6 +92,16 @@ function shortDate(value) {
                             </div>
                         </div>
                     </div>
+
+                    <details v-if="Object.keys(session.topic_syllabus ?? {}).length" class="mt-4 rounded-xl border border-slate-200 p-3 text-sm">
+                        <summary class="cursor-pointer font-medium text-indigo-700">{{ $t('Malla del tema') }}</summary>
+                        <dl class="mt-2 grid grid-cols-1 gap-x-6 gap-y-2 sm:grid-cols-2">
+                            <div v-for="(text, field) in session.topic_syllabus" :key="field">
+                                <dt class="text-xs font-semibold uppercase tracking-wide text-gray-500">{{ $t(syllabusLabels[field] ?? field) }}</dt>
+                                <dd class="whitespace-pre-line text-gray-700">{{ text }}</dd>
+                            </div>
+                        </dl>
+                    </details>
 
                     <div v-if="session.topic_teacher_notes" class="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
                         <p class="text-xs font-semibold uppercase tracking-wide">{{ $t('Instrucciones para el docente') }}</p>

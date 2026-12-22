@@ -82,7 +82,7 @@ function longDate(value) {
                         </thead>
                         <tbody class="divide-y divide-gray-100">
                             <tr v-for="row in visibleRows" :key="row.line" class="transition hover:bg-slate-50/70">
-                                <td class="px-4 py-3 text-gray-500">{{ row.line }}</td>
+                                <td class="px-4 py-3 text-gray-500">{{ row.cell ?? row.line }}</td>
                                 <td class="whitespace-nowrap px-4 py-3">
                                     <span class="rounded-full px-2 py-1 text-xs font-medium" :class="statusStyles[row.status].class">{{ statusStyles[row.status].label }}</span>
                                 </td>
@@ -90,6 +90,7 @@ function longDate(value) {
                                 <td class="px-4 py-3 text-gray-700">
                                     {{ row.data?.level ?? row.raw.nivel }}
                                     <span v-if="row.data?.topic ?? row.raw.tema" class="block text-xs text-gray-500">📘 {{ row.data?.topic ?? row.raw.tema }}</span>
+                                    <span v-if="row.raw.habilidad" class="block text-xs text-gray-500">🎯 {{ row.raw.habilidad }}</span>
                                 </td>
                                 <td class="px-4 py-3 text-gray-700">{{ row.data?.classroom ?? row.raw.aula }} <span v-if="row.data?.modality === 'virtual'" class="text-xs text-gray-500">(virtual)</span></td>
                                 <td class="px-4 py-3 text-gray-700">{{ row.data ? (row.data.teacher ?? '—') : row.raw.docente }}</td>

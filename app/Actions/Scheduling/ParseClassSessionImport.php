@@ -3,6 +3,7 @@
 namespace App\Actions\Scheduling;
 
 use App\Models\Classroom;
+use App\Models\ClassSession;
 use App\Models\Level;
 use App\Models\LevelTopic;
 use App\Models\Teacher;
@@ -24,7 +25,7 @@ class ParseClassSessionImport
      *
      * @var list<string>
      */
-    public const COLUMNS = ['dia', 'hora_inicio', 'hora_fin', 'nivel', 'aula', 'modalidad', 'docente', 'enlace_virtual', 'notas', 'tema'];
+    public const COLUMNS = ['dia', 'hora_inicio', 'hora_fin', 'nivel', 'aula', 'modalidad', 'docente', 'enlace_virtual', 'notas', 'tema', 'habilidad'];
 
     /**
      * @var array<string, int>
@@ -98,6 +99,11 @@ class ParseClassSessionImport
             }
         }
 
+        $skill = ClassSession::skillFromText($raw['habilidad']);
+        if ($raw['habilidad'] !== '' && ! $skill) {
+            $errors[] = "Habilidad no válida «{$raw['habilidad']}» (Listening, Speaking, Reading, Writing, Conversacional o Vocabulario).";
+        }
+
         $classroom = $classrooms->get(Str::lower($raw['aula']));
         if (! $classroom) {
             $errors[] = $raw['aula'] === '' ? 'Falta el aula.' : "No existe el aula «{$raw['aula']}».";
@@ -144,6 +150,7 @@ class ParseClassSessionImport
                 'level' => $level->name,
                 'level_topic_id' => $topic?->id,
                 'topic' => $topic?->name,
+                'skill' => $skill,
                 'classroom_id' => $classroom->id,
                 'classroom' => $classroom->name,
                 'teacher_id' => $teacher?->id,

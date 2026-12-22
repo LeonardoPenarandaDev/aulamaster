@@ -13,6 +13,7 @@ const props = defineProps({
     groups: Array,
     topics: Array,
     skills: { type: Object, default: () => ({}) },
+    syllabusFields: { type: Object, default: () => ({}) },
     importColumns: { type: Array, default: () => [] },
     filters: Object,
 });
@@ -59,11 +60,14 @@ function selectCourse(courseId) {
     router.get(route('level-topics.index'), {}, { preserveState: true, preserveScroll: true, replace: true });
 }
 
+const emptySyllabus = () => Object.fromEntries(Object.keys(props.syllabusFields).map((field) => [field, '']));
+
 const form = useForm({
     group_key: props.filters.group ?? props.groups[0]?.key ?? '',
     name: '',
     skills: [],
     teacher_notes: '',
+    ...emptySyllabus(),
 });
 
 const importForm = useForm({
@@ -90,7 +94,11 @@ function importTopics() {
 }
 
 const editing = ref(null);
-const editForm = useForm({ name: '', group_key: '', skills: [], teacher_notes: '' });
+const editForm = useForm({ name: '', group_key: '', skills: [], teacher_notes: '', ...emptySyllabus() });
+
+function hasSyllabus(topic) {
+    return Object.values(topic.syllabus ?? {}).some((text) => text);
+}
 
 /**
  * Niveles globales con sus temas en orden (los que no tienen temas
@@ -118,7 +126,7 @@ function applyFilter() {
 function addTopic() {
     form.post(route('level-topics.store'), {
         preserveScroll: true,
-        onSuccess: () => form.reset('name', 'skills', 'teacher_notes'),
+        onSuccess: () => form.reset('name', 'skills', 'teacher_notes', ...Object.keys(props.syllabusFields)),
     });
 }
 
@@ -129,6 +137,10 @@ function startEditing(topic) {
     editForm.group_key = topic.group_key;
     editForm.skills = [...topic.skills];
     editForm.teacher_notes = topic.teacher_notes ?? '';
+
+    for (const field of Object.keys(props.syllabusFields)) {
+        editForm[field] = topic.syllabus?.[field] ?? '';
+    }
 }
 
 function saveTopic(topic) {
@@ -235,7 +247,17 @@ function deleteTopic(topic) {
                             />
                             <p class="mt-1 text-xs text-gray-500">Solo las ven el docente y el personal; los estudiantes no.</p>
                         </div>
-                        <InputError class="mt-2" :message="form.errors.name || form.errors.group_key || form.errors.skills || form.errors.teacher_notes" />
+
+                        <details class="mt-4 rounded-xl border border-slate-200 px-4 py-3">
+                            <summary class="cursor-pointer text-sm font-medium text-gray-700">Malla del tema (opcional)</summary>
+                            <div class="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                                <div v-for="(label, field) in syllabusFields" :key="field">
+                                    <InputLabel :for="`new_${field}`" :value="label" />
+                                    <textarea :id="`new_${field}`" v-model="form[field]" rows="3" maxlength="5000" :class="selectClasses" />
+                                </div>
+                            </div>
+                        </details>
+                        <InputError class="mt-2" :message="form.errors.name || form.errors.group_key || form.errors.skills || form.errors.teacher_notes || Object.keys(syllabusFields).map((field) => form.errors[field]).find(Boolean)" />
                     </form>
 
                     <form class="rounded-2xl border border-slate-200/80 bg-white p-6" @submit.prevent="importTopics">
@@ -245,7 +267,9 @@ function deleteTopic(topic) {
                                 <p class="mt-1 text-sm text-gray-500">
                                     Sube los temas de un nivel en CSV o Excel, uno por fila y en el orden en que se ven.
                                     Columnas: <span v-for="(column, index) in importColumns" :key="column"><code class="rounded bg-slate-100 px-1 text-xs">{{ column }}</code><template v-if="index < importColumns.length - 1">, </template></span>.
-                                    Se agregan después de los temas que ya tiene el nivel.
+                                    Se agregan después de los temas que ya tiene el nivel. También acepta la hoja <strong>MALLA</strong>
+                                    del formato de programación (Unit N°, Topic, Unit goals, Vocabulary, Grammar, Listening, Speaking,
+                                    Reading, Writing): cada unidad queda como un tema.
                                 </p>
                             </div>
                             <a :href="route('level-topics.template')" class="text-sm font-medium text-indigo-600 hover:text-indigo-800">Descargar plantilla</a>
@@ -322,6 +346,18 @@ function deleteTopic(topic) {
                                         class="block w-full rounded-xl border-slate-200 text-sm shadow-sm shadow-slate-100 focus:border-indigo-500 focus:ring-indigo-500"
                                         placeholder="Observaciones para el docente"
                                     />
+                                    <div class="grid w-full grid-cols-1 gap-3 sm:grid-cols-2">
+                                        <div v-for="(label, field) in syllabusFields" :key="field">
+                                            <InputLabel :for="`edit_${field}`" :value="label" />
+                                            <textarea
+                                                :id="`edit_${field}`"
+                                                v-model="editForm[field]"
+                                                rows="3"
+                                                maxlength="5000"
+                                                class="mt-1 block w-full rounded-xl border-slate-200 text-sm shadow-sm shadow-slate-100 focus:border-indigo-500 focus:ring-indigo-500"
+                                            />
+                                        </div>
+                                    </div>
                                     <PrimaryButton :disabled="editForm.processing">Guardar</PrimaryButton>
                                     <SecondaryButton type="button" @click="editing = null">Cancelar</SecondaryButton>
                                     <InputError class="w-full" :message="editForm.errors.name || editForm.errors.group_key || editForm.errors.skills || editForm.errors.teacher_notes" />
@@ -335,6 +371,17 @@ function deleteTopic(topic) {
                                             <span v-if="topic.sessions_count" class="ml-1 text-xs text-gray-400">· {{ topic.sessions_count }} clase(s)</span>
                                         </p>
                                         <p v-if="topic.teacher_notes" class="mt-1 whitespace-pre-line text-xs text-amber-800">📝 {{ topic.teacher_notes }}</p>
+                                        <details v-if="hasSyllabus(topic)" class="mt-1">
+                                            <summary class="cursor-pointer text-xs font-medium text-indigo-600">Ver malla</summary>
+                                            <dl class="mt-2 grid grid-cols-1 gap-x-6 gap-y-2 text-xs sm:grid-cols-2">
+                                                <template v-for="(label, field) in syllabusFields" :key="field">
+                                                    <div v-if="topic.syllabus[field]">
+                                                        <dt class="font-semibold text-gray-700">{{ label }}</dt>
+                                                        <dd class="whitespace-pre-line text-gray-600">{{ topic.syllabus[field] }}</dd>
+                                                    </div>
+                                                </template>
+                                            </dl>
+                                        </details>
                                     </div>
                                     <div class="flex items-center gap-1 text-sm">
                                         <button type="button" class="rounded-md px-2 py-1 text-gray-500 hover:bg-slate-100 disabled:opacity-30" :disabled="index === 0" title="Subir" @click="moveTopic(topic, 'up')">↑</button>

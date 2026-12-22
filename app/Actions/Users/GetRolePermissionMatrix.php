@@ -38,7 +38,7 @@ class GetRolePermissionMatrix
     public const MODULES = [
         'Académico' => [
             'Calendario de clases' => ['calendar'],
-            'Clases y horarios' => ['class-sessions', 'class-schedules'],
+            'Clases y horarios' => ['class-sessions', 'class-schedules', 'programming'],
             'Cursos, niveles y temas' => ['courses', 'levels', 'level-topics'],
             'Aulas' => ['classrooms'],
             'Material de clase' => ['class-materials'],

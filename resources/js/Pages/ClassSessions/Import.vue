@@ -21,9 +21,12 @@ const columnHelp = {
     docente: 'correo o documento; vacío = "Sin docente"',
     enlace_virtual: 'opcional',
     notas: 'opcional',
+    tema: 'opcional; nombre del tema del nivel',
+    habilidad: 'opcional; Listening, Speaking, Reading, Writing, Conversacional o Vocabulario',
 };
 
 const form = useForm({
+    format: 'plantilla',
     file: null,
     week: props.nextMonday,
     repeat_weeks: 1,
@@ -62,14 +65,33 @@ function submit() {
                     </a>
                 </div>
 
+                <div class="rounded-2xl border border-slate-200/80 bg-white p-6">
+                    <h3 class="text-sm font-medium text-gray-900">Formato de programación de la institución</h3>
+                    <p class="mt-1 text-sm text-gray-500">
+                        También puedes subir el «ARCHIVO UNIFICADO PARA PROGRAMACIÓN». Se lee la grilla de teachers de cada día
+                        (rótulo del día, teachers arriba y horas de 8 a 8 a la izquierda); cada celda como «E1: 9(1) LISTENING» es una
+                        clase de una hora del nivel con código E1, tema 9 y habilidad Listening. Si la celda apunta a la cuadrícula de
+                        aulas (=N19), de ahí salen el aula, la modalidad y la habilidad. Los teachers se reconocen por su nombre o correo.
+                    </p>
+                </div>
+
                 <form class="space-y-6 rounded-2xl border border-slate-200/80 bg-white p-6" @submit.prevent="submit">
+                    <fieldset>
+                        <legend class="text-sm font-medium text-gray-700">Formato</legend>
+                        <div class="mt-2 flex flex-wrap gap-4 text-sm text-gray-700">
+                            <label class="flex items-center gap-2"><input v-model="form.format" type="radio" value="plantilla" class="text-indigo-600 focus:ring-indigo-500" /> Plantilla (una clase por fila)</label>
+                            <label class="flex items-center gap-2"><input v-model="form.format" type="radio" value="programacion" class="text-indigo-600 focus:ring-indigo-500" /> Formato de programación</label>
+                        </div>
+                        <InputError class="mt-2" :message="form.errors.format" />
+                    </fieldset>
+
                     <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
                         <div>
                             <InputLabel for="week" value="Semana (cualquier día de la semana)" />
                             <TextInput id="week" type="date" v-model="form.week" class="mt-1 block w-full" required />
                             <InputError class="mt-2" :message="form.errors.week" />
                         </div>
-                        <div>
+                        <div v-if="form.format === 'plantilla'">
                             <InputLabel for="repeat_weeks" value="Repetir durante (semanas)" />
                             <TextInput id="repeat_weeks" type="number" min="1" max="12" v-model="form.repeat_weeks" class="mt-1 block w-full" required />
                             <InputError class="mt-2" :message="form.errors.repeat_weeks" />
