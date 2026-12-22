@@ -68,3 +68,30 @@ Estas fases agregaron migraciones (se aplican en el paso 4) y opciones que hay q
 - **Uso de la plataforma (fase 12):** el último inicio de sesión se empieza a registrar desde este despliegue. Al principio casi todos los estudiantes aparecerán como "Nunca han ingresado".
 - **Idioma (fase 14):** estudiantes, teachers y titulares verán el portal en inglés por defecto. Pueden cambiarlo a español desde su menú o su perfil. Las traducciones están en `lang/en.json`.
 - **Tareas programadas:** el contenedor `scheduler` ya ejecuta el aviso semanal de inasistencias (lunes 7:30 a. m.). No hay que configurar nada más.
+
+---
+
+## Después de desplegar la constancia y la fase 15 (una sola vez)
+
+Hay 4 migraciones nuevas, que se aplican en el paso 4:
+
+- Datos del membrete en Configuración.
+- "Dirigida a" en las solicitudes de documentos.
+- Habilidad de cada clase.
+- Malla de los temas.
+
+Luego configura desde la plataforma:
+
+- **Constancia de estudio:** en Sistema → Configuración, llena:
+  - el encabezado legal (licencia y resolución, una línea por renglón);
+  - la ciudad de expedición y el sitio web;
+  - el programa académico (por ejemplo, "Formación académica en inglés");
+  - el correo de quien firma.
+
+  Si quedan vacíos, la constancia sale sin esas líneas y el programa toma el nombre del curso. Para comprobar el formato, descarga una constancia de prueba desde Documentos.
+- **Códigos de nivel (fase 15):** en Académico → Niveles, pon en cada nivel el código que usa la programación (E1, E1B, E1V, I2…). Sin esto, "Importar programación" con el "Formato de programación" no encuentra los niveles.
+- **Teachers y aulas:** el importador reconoce a cada teacher por su nombre o su correo, tal como aparecen en el encabezado del Excel. Si no encuentra al teacher, la clase queda sin docente. Para las aulas:
+  - las presenciales se asignan en orden por nombre (primera columna = primera aula);
+  - las virtuales van a un aula cuyo nombre contenga "virtual". Créala si no existe.
+- **Malla:** en Académico → Temas, "Cargar parrilla" acepta el Excel completo; toma la hoja MALLA. Elige el nivel antes de subirlo. Cada unidad queda como un tema.
+- **Verificar:** abre Académico → Programación y revisa un día con clases, tanto "Por aula" como "Por teacher".
